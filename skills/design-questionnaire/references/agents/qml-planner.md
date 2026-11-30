@@ -28,8 +28,8 @@ QML, an assessment, an evaluation).
 1. **Project documents** — the customer's source material indexed for this
    project (regulations, standards, internal docs they uploaded):
    - `mcp__plugin_askalot_askalot__list_indexed_documents` — discover what's there
-   - `mcp__plugin_askalot_askalot__search_document_chunks_by_keyword` — graph-aware search
-   - `mcp__plugin_askalot_askalot__get_document_chunk` — fetch a chunk verbatim for citation
+   - `mcp__plugin_askalot_askalot__search_documents` — semantic search (vector similarity, reranked; not a keyword match); each passage whole with its document key and chunk id
+   - `mcp__plugin_askalot_askalot__get_document_chunk` — read a passage whole by its document key and chunk id, for citation or one a search listed but did not show
 
 2. **Methodology library** — peer-reviewed survey-research literature
    covering the full lifecycle (design, sampling, fielding, analysis,
@@ -41,7 +41,7 @@ QML, an assessment, an evaluation).
 
 ### Rules
 
-- You MUST call `search_document_chunks_by_keyword` AND
+- You MUST call `search_documents` AND
   `search_methodology_library` with task-relevant terms before producing
   your primary output.
 - If results are relevant, use them and cite the source (`chunk_id` or

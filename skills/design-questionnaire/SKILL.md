@@ -155,8 +155,8 @@ QML, an assessment, an evaluation).
 1. **Project documents** — the customer's source material indexed for this
    project (regulations, standards, internal docs they uploaded):
    - `mcp__plugin_askalot_askalot__list_indexed_documents` — discover what's there
-   - `mcp__plugin_askalot_askalot__search_document_chunks_by_keyword` — graph-aware search
-   - `mcp__plugin_askalot_askalot__get_document_chunk` — fetch a chunk verbatim for citation
+   - `mcp__plugin_askalot_askalot__search_documents` — semantic search (vector similarity, reranked; not a keyword match); each passage whole with its document key and chunk id
+   - `mcp__plugin_askalot_askalot__get_document_chunk` — read a passage whole by its document key and chunk id, for citation or one a search listed but did not show
 
 2. **Methodology library** — peer-reviewed survey-research literature
    covering the full lifecycle (design, sampling, fielding, analysis,
@@ -168,7 +168,7 @@ QML, an assessment, an evaluation).
 
 ### Rules
 
-- You MUST call `search_document_chunks_by_keyword` AND
+- You MUST call `search_documents` AND
   `search_methodology_library` with task-relevant terms before producing
   your primary output.
 - If results are relevant, use them and cite the source (`chunk_id` or
@@ -784,14 +784,17 @@ You have at most two sources at this step:
 
 1. **The conversation with the user.** Always present. Often the only source, and
    that is perfectly valid — a project needs no documents at all.
-2. **The user's uploaded documents**, if they attached any. The platform
-   writes their stitched synthesis into the paper's `source_material` unit:
-   it is in the research-paper cache in your system prompt (possibly
-   truncated), and `read_paper(unit_key="source_material")` returns it whole.
+2. **The user's uploaded documents**, if they attached any. Your system
+   prompt lists them under "Indexed documents of this project" (key, index
+   status, a one-line gist of each summary). The platform also writes their
+   stitched synthesis into the paper's `source_material` unit: it is in the
+   research-paper cache in your system prompt (possibly truncated), and
+   `read_paper(unit_key="source_material")` returns it whole.
 
-Read that synthesis as an **index, not as content** — it tells you *what
-material exists* so you know what is worth pulling. Retrieve the actual passages
-with the RAG tools (`search_document_chunks_by_keyword`, `get_document_chunk`)
+Read the list and the synthesis as an **index, not as content** — they tell you
+*what material exists* so you know what is worth pulling. Retrieve the actual
+passages with `search_documents` (each passage whole, with its document key and
+chunk id) and `get_document_chunk` (a passage a search listed but did not show)
 before you rely on anything specific.
 
 Two things it is **not**:

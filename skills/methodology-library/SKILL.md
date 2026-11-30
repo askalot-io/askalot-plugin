@@ -106,7 +106,7 @@ Every time you quote or paraphrase the library in your reply:
   topics the skills don't cover.
 - **Questions about the customer's own documents.** Those are indexed
   in the customer's own workspaces, not in this library — use
-  `search_document_chunks_by_keyword` / `get_document_summary` for
+  `search_documents` / `get_document_summary` for
   those, not the methodology tools.
 - **Basic platform questions.** "How do I create a respondent pool?"
   is a platform question, not a methodology question — use the docs

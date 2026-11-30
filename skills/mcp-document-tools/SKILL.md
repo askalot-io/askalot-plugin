@@ -1,6 +1,6 @@
 ---
 name: mcp-document-tools
-description: Use when you need to discover, search, or read indexed documents via MCP tools. Covers list_indexed_documents, get_document_summary, read_paper, search_document_chunks_by_keyword, get_document_chunk, get_questionnaire_build_record, get_questionnaire_import_source, and a questionnaire's item inventory (get_questionnaire_inventory, save_inventory_items).
+description: Use when you need to discover, search, or read indexed documents via MCP tools. Covers list_indexed_documents, get_document_summary, read_paper, search_documents, get_document_chunk, get_questionnaire_build_record, get_questionnaire_import_source, and a questionnaire's item inventory (get_questionnaire_inventory, save_inventory_items).
 ---
 
 # MCP Document Tools Reference
@@ -19,15 +19,15 @@ Lists all documents indexed in the customer's workspace. Call this early in the 
 
 **When to use**: At the start of a session to inventory available documents.
 
-Each document is listed with its **document key**, such as `projects/<project-id>/report.pdf`. The other document tools name a document by that key: `get_document_summary(document_key)`, `get_document_chunk(document_key, chunk_index)` and `search_document_chunks_by_keyword(query, document_keys=[...])`. Copy the key exactly as listed; an unknown key is answered "Document not found" and nothing is searched.
+Each document is listed with its **document key**, such as `projects/<project-id>/report.pdf`. The other document tools name a document by that key: `get_document_summary(document_key)`, `get_document_chunk(document_key, chunk_id)` and `search_documents(query, document_keys=[...])`. Copy the key exactly as listed; an unknown key is answered "Document not found" and nothing is searched.
 
 ### get_document_summary
 
 Returns the per-document summary that the Armiger stitcher persisted on the `indexed_documents` row. The summary is a short Markdown body covering the document's scope, key topics, and operative facts; it is not a full retrieval and does not return chunks.
 
-A document with no summary answers one italic sentence instead of failing, and the sentence says which of three cases it is: no summary was generated yet (the next workspace stitch writes it); the last attempt failed (the sentence gives the time); or the account the summary runs as has to finish its AI setup or sign in to its AI provider again (the sentence names whose account). In all three the document's text is still searchable with `search_document_chunks_by_keyword`. Pass the sentence on as a status; do not present it as the document's content.
+A document with no summary answers one italic sentence instead of failing, and the sentence says which of three cases it is: no summary was generated yet (the next workspace stitch writes it); the last attempt failed (the sentence gives the time); or the account the summary runs as has to finish its AI setup or sign in to its AI provider again (the sentence names whose account). In all three the document's text is still searchable with `search_documents`. Pass the sentence on as a status; do not present it as the document's content.
 
-**When to use**: To get a one-shot orientation on a document before deciding whether to search its chunks.
+**When to use**: To get a one-shot orientation on a document before deciding whether to search it.
 
 ### read_paper
 
@@ -53,24 +53,23 @@ The project-level stitched summary — the one-page synthesis spanning every ind
 
 **When to use**: once per session to anchor what the project is about, and again before every edit, for the token.
 
-### search_document_chunks_by_keyword
+### search_documents
 
-Searches document content for topics, scales, definitions, or requirements across documents: `search_document_chunks_by_keyword(query, document_keys=None, max_results=10)`. Despite the name, the search is semantic (vector similarity over chunks) -- it finds conceptually related content, not just literal keyword matches. `query` needs at least 2 characters. Each match is shown with its file and score and is cut at 800 characters; read the whole chunk with `get_document_chunk`. Without `document_keys` the search covers one workspace: the project the session is bound to, or, for a session bound to none, your own uploads that belong to no project. To search a specific project's documents from such a session, pass their keys.
+Searches document content for topics, scales, definitions, or requirements across documents: `search_documents(query, document_keys=None, max_results=10)`. The search is semantic: passages are found by vector similarity and ordered by a reranker, so it finds conceptually related content as well as literal matches, but it is not an exact keyword or phrase match. `query` needs at least 2 characters and `max_results` is 1 to 10. Each passage is shown whole, with its file, document key and chunk id, up to 30,000 characters of passage text per answer; the first passage is always shown. A passage that does not fit is listed under "Not shown" by its key and chunk id; read it whole with `get_document_chunk`. A search scoped by `document_keys` looks among the workspace's best matches for the query, so a named document with no passage among them answers that none was found: try a more specific query, or `get_document_summary`. Without `document_keys` the search covers one workspace: the project the session is bound to, or, for a session bound to none, your own uploads that belong to no project. To search a specific project's documents from such a session, pass their keys.
 
 **Best practices**:
 - Prefer 2-5 word topic phrases over single keywords
 - Avoid long natural-language questions
 - Optionally limited to `document_keys` from `list_indexed_documents`
-- Keep `max_results` in the 5-10 range per call
 - Batch related searches: issue multiple calls in a single response
 
 **When to use**: To find specific content across all indexed documents.
 
 ### get_document_chunk
 
-Reads one chunk of a document: `get_document_chunk(document_key, chunk_index)`. `chunk_index` is 0-based and is a relevance rank, not a position in the document: index 0 is the chunk the retrieval ranks highest for that file, and at most 20 are reachable. So raising the index does not read the document in order, and an index past the end answers "Chunk not found" with the available range. Use it for exact quotes or the full text of a match the search cut short.
+Reads one passage of a document whole: `get_document_chunk(document_key, chunk_id)`, with the key and chunk id a search printed. A chunk id that is not a passage of that document answers "Chunk not found". Use it for a passage the search listed but did not show, or to quote one exactly.
 
-**When to use**: To read detailed sections after identifying relevant chunks via search.
+**When to use**: To read a passage a search named.
 
 ### get_questionnaire_build_record
 
@@ -164,6 +163,6 @@ An entry for an item the QML does not ask yet is saved and listed under `warning
 ## Efficiency Guidelines
 
 - **Anchor with summaries first**: `read_paper` once, then `get_document_summary` for the two or three documents you actually need to dig into.
-- **Batch related searches**: When you need to search for multiple topics, issue all `search_document_chunks_by_keyword` calls in a single response rather than one at a time
+- **Batch related searches**: When you need to search for multiple topics, issue all `search_documents` calls in a single response rather than one at a time
 - **Minimize iterations**: Aim to complete analysis in 5-7 tool calls total
-- **Prefer broad topic searches** over stepping through `get_document_chunk` indices, which does not read a document in order
+- **Prefer broad topic searches**: a search shows whole passages, so `get_document_chunk` is needed only for a passage listed under "Not shown"

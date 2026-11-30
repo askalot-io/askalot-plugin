@@ -49,30 +49,29 @@ project UUID — skip the persistence calls below: there is no
 
 **A hosted run.** When your first user turn carries a
 "Conversation persistence (hosted run)" block, the host already opened this
-turn's run and closes it when the turn ends, with what the turn cost.
-Append every meaningful step — each MCP tool call (with its result), each
-`Agent(...)` sub-agent invocation, each user-facing reply — with
+turn's run and closes it when the turn ends, with what the turn cost. The host
+also records every tool call you make and its result in that run,
+`Agent(...)` sub-agent invocations included, so you never append those. Append only your own prose with
 `mcp__plugin_askalot_askalot__append_conversation_event`, passing the
-`project_id`, `agent_kind` and `run_id` the block names, with a monotonically
-incrementing `event_seq` (starts at 0).
+`project_id`, `agent_kind` and `run_id` the block names and an `event` of
+`{kind, content}`: `kind` is `thinking` for a reasoning step worth keeping or
+`assistant_text` for each user-facing reply. The server numbers every event;
+the event carries no number.
 
 **No hosted-run block** (the plugin in your own AI client): persist nothing
 and skip the rest of this section. The run timeline belongs to Askalot's hosted
 agents; a session you run yourself keeps its own history, and the timeline
 tools are not offered to it.
 
-If `append_conversation_event` returns `success: false` with a transient
-error (`internal_error`, or the call itself failing in transit), retry with
-the **same** `event_seq` — never increment on retry. Do not retry
-`invalid_event_kind`, `validation_error`, `invalid_agent_kind`, `not_found`,
+If `append_conversation_event` fails transiently (`internal_error`, or the
+call itself failing in transit), retry it once; a rare duplicate prose event is
+accepted. Do not retry `validation_error`, `invalid_agent_kind`, `not_found`,
 `forbidden`, `run_not_running` or `run_event_limit_exceeded`: the same call
-will fail the same way. The server
-deduplicates on `(run_id, event_seq)`; incrementing on retry produces
-permanent gaps in the timeline. On `run_not_running` the run has ended: stop
-appending and open no other run in this turn.
+will fail the same way. On `run_not_running` the run has ended: stop appending
+and open no other run in this turn.
 
 See the `conversation-persistence` skill for the full event-shape reference
-and the dedup semantics. Do not skip these calls — the timeline is the
+and the per-run event cap. Do not skip these calls — the timeline is the
 customer's only insight into your decision process.
 
 ## Answerability chain (mandatory)
@@ -99,8 +98,8 @@ QML, an assessment, an evaluation).
 1. **Project documents** — the customer's source material indexed for this
    project (regulations, standards, internal docs they uploaded):
    - `mcp__plugin_askalot_askalot__list_indexed_documents` — discover what's there
-   - `mcp__plugin_askalot_askalot__search_document_chunks_by_keyword` — graph-aware search
-   - `mcp__plugin_askalot_askalot__get_document_chunk` — fetch a chunk verbatim for citation
+   - `mcp__plugin_askalot_askalot__search_documents` — semantic search (vector similarity, reranked; not a keyword match); each passage whole with its document key and chunk id
+   - `mcp__plugin_askalot_askalot__get_document_chunk` — read a passage whole by its document key and chunk id, for citation or one a search listed but did not show
 
 2. **Methodology library** — peer-reviewed survey-research literature
    covering the full lifecycle (design, sampling, fielding, analysis,
@@ -112,7 +111,7 @@ QML, an assessment, an evaluation).
 
 ### Rules
 
-- You MUST call `search_document_chunks_by_keyword` AND
+- You MUST call `search_documents` AND
   `search_methodology_library` with task-relevant terms before producing
   your primary output.
 - If results are relevant, use them and cite the source (`chunk_id` or

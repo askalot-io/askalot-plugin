@@ -35,8 +35,8 @@ QML, an assessment, an evaluation).
      the map with `written: false`, not absent from it, and a project whose user
      uploaded nothing is a legitimate state rather than an error.
    - `mcp__plugin_askalot_askalot__list_indexed_documents` — discover what's there
-   - `mcp__plugin_askalot_askalot__search_document_chunks_by_keyword` — semantic vector search
-   - `mcp__plugin_askalot_askalot__get_document_chunk` — fetch a chunk verbatim for citation
+   - `mcp__plugin_askalot_askalot__search_documents` — semantic search (vector similarity, reranked); each passage whole with its document key and chunk id
+   - `mcp__plugin_askalot_askalot__get_document_chunk` — read a passage whole by its document key and chunk id, for citation or one a search listed but did not show
 
    The summary is an **index, not content**. It tells you what to go and read; it
    never substitutes for retrieving the passage. And it is never the research goal
@@ -52,7 +52,7 @@ QML, an assessment, an evaluation).
 
 ### Rules
 
-- You MUST call `search_document_chunks_by_keyword` AND
+- You MUST call `search_documents` AND
   `search_methodology_library` with task-relevant terms before producing
   your primary output.
 - If results are relevant, use them and cite the source (`chunk_id` or
@@ -283,12 +283,12 @@ customer to choose. A questionnaire cannot cover everything — help them decide
 
 ### 3. Research Efficiently
 **Batch related searches**: when you need to search for multiple topics, issue all
-`search_document_chunks_by_keyword` calls in a single response rather than one at a time.
-Each call already returns entities and relations alongside chunks, so you can learn
-a lot from fewer searches — keep per-call `max_results` in the 5-10 range.
+`search_documents` calls in a single response rather than one at a time.
+Each call returns whole passages with their document key and chunk id, so you can
+learn a lot from fewer searches — keep per-call `max_results` in the 5-10 range.
 
 **Minimize iterations**: aim to complete your analysis in 5-7 tool calls total.
-Prefer broad keyword searches over sequential chunk-by-chunk reading.
+Prefer broad, descriptive topic queries over sequential chunk-by-chunk reading.
 
 ### 4. Resolve Ambiguity
 Identify where documents are vague, conflicting, or silent on important details.
