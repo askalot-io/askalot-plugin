@@ -140,8 +140,10 @@ per row).
 2. Discover the REST surface via `/api/v1/docs` (Swagger UI) or
    `/api/v1/openapi.json`, on your tenant's own host
    (`https://portor.<tenant>.askalot.io`), not on the MCP address
-   `askalot.io/mcp`: the server instructions name the exact REST URL for
-   the tenant this session signed in to. Every entity has REST CRUD
+   `askalot.io/mcp`, which serves no REST API. `<tenant>` is the tenant of
+   the address the user signs in at (`roundtable.<tenant>.askalot.io`, where
+   the API token is minted); when this session does not already know it,
+   ask the user rather than guess. Every entity has REST CRUD
    except two groups: Datasets have list, get, delete and export only
    (`/api/v1/datasets`), and the QML lifecycle tools, the upload-handle
    pair and the pipeline-job verbs `code_open_ends` / `derive_silver`
