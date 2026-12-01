@@ -176,7 +176,9 @@ parameters, what each call returns, and how a composite reports a stop.
 
    Neither path sends anything. `send_campaign_invitations` emails real
    respondents, cannot be undone, and is a separate call you make only when the
-   customer has asked for the send. A simulation never makes it
+   customer has asked for the send; it first answers a preview with a
+   `confirmation_token`, which you confirm only after the customer approves
+   the previewed recipients and email. A simulation never makes it
 5. Produce a short interviewer brief (2-3 sentences) summarising the study
    topic in plain language — the downstream respondent flow uses this
    to stay coherent with the research context

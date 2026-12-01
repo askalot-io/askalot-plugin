@@ -395,6 +395,9 @@ any step ran. The `mcp-campaign-tools` skill lists the parameters and steps.
 The fielding composite also stops one step short of the send: it never calls
 `send_campaign_invitations`, so committing a design to real respondents stays a
 separate, explicit decision made after you have read what the chain built.
+The send itself is two calls: the first answers a preview of the recipients and
+the email with a `confirmation_token`; show it to the user and confirm with the
+token only once they approve.
 Recruitment is the point at which the strategy above becomes irreversible --
 mail cannot be unsent -- so it is not something a chain should do on your behalf.
 
