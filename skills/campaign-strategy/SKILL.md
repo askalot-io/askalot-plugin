@@ -374,7 +374,7 @@ mapping to ground your advice in what can actually be measured.
 | Sample size for a draw | Completes needed, oversample factor and invites from goal targets (margin of error or two-group power), eligibility, response and design effect, plus the saved plan with each value's provenance; read-only. `save_sizing_targets` saves the targets, their context and provenance under the revision it read and writes the paper's "Sample size" block | `plan_sample_size`, `save_sizing_targets` |
 | Pool generation | One draw from a strategy: `requested_size` (required), `oversample_factor`, greedy (error-minimizing) or random constrained (quota-based) `selection_algorithm`, `require_email`, `exclude_respondent_ids` -- stored on the pool, so one strategy feeds pools of any size | `generate_pool_from_strategy` |
 | The whole fielding chain | Strategy, pool, assignment, QML pin, surveys -- one call, capability-checked per step, stopping short of the send | `prepare_campaign_fielding` |
-| A campaign's synthetic responses | Surveys created, then filled -- returns a `task_id` | `simulate_campaign_responses` |
+| A campaign's synthetic responses | Surveys created, then filled -- returns a `task_id`; only a test campaign (`is_test=true`, fixed at creation) is filled, any other is refused as `campaign_not_test` | `simulate_campaign_responses` |
 
 `prepare_campaign_fielding` is the strategy-through-surveys chain as one call.
 Use it when the design is settled and you are executing it; use the raw verbs

@@ -196,8 +196,9 @@ still exists — you just reach for the platform's own async job tools
 instead of hand-rolling a loop:
 
 - **`mass_fill_surveys`** — enqueues synthetic survey-response
-  generation across a campaign; returns `{task_id, status: "pending"}`
-  immediately.
+  generation across a test campaign; returns `{task_id, status: "pending"}`
+  immediately. A campaign created with `is_test=false` is refused as
+  `campaign_not_test`; `is_test` is fixed at creation.
 - **`code_open_ends` / `derive_silver`** — enqueues the Bronze→Silver
   coding+raking job for a Bundle; returns the Silver dataset row in
   `processing`.
