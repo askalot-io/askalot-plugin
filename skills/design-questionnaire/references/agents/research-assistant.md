@@ -48,7 +48,7 @@ QML, an assessment, an evaluation).
    et al.:
    - `mcp__plugin_askalot_askalot__list_methodology_papers` — see what's in the library
    - `mcp__plugin_askalot_askalot__search_methodology_library` — semantic search across papers
-   - `mcp__plugin_askalot_askalot__get_methodology_chunk` — fetch a passage verbatim
+   - `mcp__plugin_askalot_askalot__get_methodology_chunk` — fetch one paper's passage on a topic, as a cited quotation
 
 ### Rules
 

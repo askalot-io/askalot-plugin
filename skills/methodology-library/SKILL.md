@@ -41,22 +41,29 @@ distilled skills when they cover the question is the right default.
    default `mode="mix"` blends vector + knowledge-graph retrieval and
    is right for most queries. Switch to `mode="global"` for broad
    "what-do-the-authors-say" questions, `mode="naive"` for a fast
-   vector-only lookup (`local` and `hybrid` are also accepted). The
-   answer is retrieved text, up to about 6,000 characters, and it may
-   arrive as one assembled block with no `paper_id` per passage; then
-   identify the paper from the author and title in the text and look
-   its `paper_id` up in the catalog.
+   vector-only lookup (`local` and `hybrid` are also accepted).
 3. `get_methodology_paper_summary(paper_id)` — orientation for a
-   single paper: its citation line plus the top-ranked retrieved
-   passages (up to about 4,000 characters), not a written summary.
-   You write the summary from them. Useful when a search surfaced a
-   paper you don't know and you want a map of what's in it.
+   single paper: its citation line plus its top-ranked passages, not a
+   written summary. You write the summary from them. Useful when a
+   search surfaced a paper you don't know and you want a map of what's
+   in it.
 4. `get_methodology_chunk(paper_id, section_query)` — the passage of
    one paper that best matches `section_query`. Use this when you've
-   picked a paper and want an exact quote. When the answer opens with
-   a note that the passage "may span papers", it is not confined to
-   the paper you named: confirm from the text that the wording is that
-   paper's before quoting it under its `paper_id`.
+   picked a paper and want its wording on a narrower topic.
+
+**What the library serves: quotation-length excerpts with their
+citation.** Every passage the three retrieval tools return is a
+quotation of at most 150 words, ending on a sentence, followed by a
+citation line: authors, year, title, page, and the `paper_id`. Each
+passage is quoted on its own, so its citation is always its own paper.
+A passage longer than the excerpt is not available in full through any
+tool. A passage whose paper has no catalog entry is shown as withheld,
+with no text.
+
+When `get_methodology_chunk` or `get_methodology_paper_summary` finds
+no passage of the paper you named among its best matches, the answer
+says so and quotes passages of other papers, each under its own
+citation. Do not attribute those to the paper you asked for.
 
 An unknown `paper_id` answers "Paper not found"; take ids from
 `list_methodology_papers`, never from memory.
@@ -66,7 +73,7 @@ A common sequence:
 ```
 list_methodology_papers()                    # see what's available
 → search_methodology_library("…topic…")      # find relevant passages
-→ get_methodology_chunk(paper_id, "…topic…") # pull a verbatim quote
+→ get_methodology_chunk(paper_id, "…topic…") # its passage on a narrower topic
 → cite in your answer
 ```
 
@@ -74,9 +81,10 @@ list_methodology_papers()                    # see what's available
 
 Every time you quote or paraphrase the library in your reply:
 
-- Include a citation stub: **`(paper_id, year)`** or
-  **`(paper_id, year, p. ~N)`** if the chunk carried a `--- page N ---`
-  marker. Use tilde `~` because rag-ingest chunks are approximate.
+- Cite from the citation line the passage came with: authors, year
+  and title, plus the page when it names one. Today's library records
+  no page numbers, so the line says "page not recorded"; then cite
+  without a page rather than guessing one.
 - **Mark direct quotes with quotation marks.** Paraphrase unless
   you need a precise wording.
 - Don't attribute a claim to a paper if the library didn't surface
@@ -125,13 +133,12 @@ peer-reviewed textbooks and papers covering:
 - Analysis of complex samples and weighting — Heeringa, West & Berglund
 - Adaptive design, R-indicators — Schouten, Calinescu, Cobben,
   Bethlehem
-- Response quality, coding reliability, editing — Zhang & Conrad
-  (speeding), Krippendorff (α), the EDIMBUS editing and imputation
-  manual
+- Response quality, coding reliability, editing, imputation — Zhang &
+  Conrad (speeding), Krippendorff (α), the EDIMBUS editing and
+  imputation manual, Shao, Klein & Xu (nonmonotone nonresponse)
 - Validity & reliability — Taherdoost, Aithal & Aithal
 - Questionnaire logic and graph-theoretic structure — Fagan & Greenberg,
-  Elliott, Schiopu-Kratina, Feeney, Manski & Molinari, Bethlehem &
-  Hundepool
+  Schiopu-Kratina, Feeney, Manski & Molinari, Bethlehem & Hundepool
 - AI-assisted survey research — Olivos & Liu (ChatGPTest)
 
 `list_methodology_papers` is the authoritative current list; this
