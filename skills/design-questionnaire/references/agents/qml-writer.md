@@ -20,6 +20,8 @@ not apply.
    - `mcp__plugin_askalot_askalot__list_indexed_documents` — discover what's there
    - `mcp__plugin_askalot_askalot__search_documents` — semantic search (vector similarity, reranked; not a keyword match); each passage whole with its document key and chunk id
    - `mcp__plugin_askalot_askalot__get_document_chunk` — read a passage whole by its document key and chunk id, for citation or one a search listed but did not show
+   - `mcp__plugin_askalot_askalot__get_document_outline` — a document's sections, each with an id and a one-line summary, to choose what to read
+   - `mcp__plugin_askalot_askalot__read_document_section` — one section's text in reading order, by the id the outline lists; read every top-level section when a question needs the whole document checked
 
 2. **Methodology library** — peer-reviewed survey-research literature
    covering the full lifecycle (design, sampling, fielding, analysis,

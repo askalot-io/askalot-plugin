@@ -1,13 +1,13 @@
 ---
 name: mcp-document-tools
-description: Use when you need to discover, search, or read indexed documents via MCP tools. Covers list_indexed_documents, get_document_summary, read_paper, search_documents, get_document_chunk, get_questionnaire_build_record, get_questionnaire_import_source, and a questionnaire's item inventory (get_questionnaire_inventory, save_inventory_items).
+description: Use when you need to discover, search, or read indexed documents via MCP tools, including reading a document section by section to answer a question completely. Covers list_indexed_documents, get_document_summary, get_document_outline, read_document_section, read_paper, search_documents, get_document_chunk, get_questionnaire_build_record, get_questionnaire_import_source, and a questionnaire's item inventory (get_questionnaire_inventory, save_inventory_items).
 ---
 
 # MCP Document Tools Reference
 
 ## Scope
 
-**Covers**: Document discovery, summary reading (per-document and project-level), content search, chunk reading, and a questionnaire's build record and item inventory via Portor MCP server.
+**Covers**: Document discovery, summary reading (per-document and project-level), document outlines and section reads, content search, chunk reading, and a questionnaire's build record and item inventory via Portor MCP server.
 
 **Does not cover**: Document ingestion, indexing, or conversion.
 
@@ -19,7 +19,7 @@ Lists all documents indexed in the customer's workspace. Call this early in the 
 
 **When to use**: At the start of a session to inventory available documents.
 
-Each document is listed with its **document key**, such as `projects/<project-id>/report.pdf`. The other document tools name a document by that key: `get_document_summary(document_key)`, `get_document_chunk(document_key, chunk_id)` and `search_documents(query, document_keys=[...])`. Copy the key exactly as listed; an unknown key is answered "Document not found" and nothing is searched.
+Each document is listed with its **document key**, such as `projects/<project-id>/report.pdf`. The other document tools name a document by that key: `get_document_summary(document_key)`, `get_document_outline(document_key)`, `read_document_section(document_key, section_id)`, `get_document_chunk(document_key, chunk_id)` and `search_documents(query, document_keys=[...])`. Copy the key exactly as listed; an unknown key is answered "Document not found" and nothing is searched.
 
 ### get_document_summary
 
@@ -28,6 +28,30 @@ Returns the per-document summary that the Armiger stitcher persisted on the `ind
 A document with no summary answers one italic sentence instead of failing, and the sentence says which of three cases it is: no summary was generated yet (the next workspace stitch writes it); the last attempt failed (the sentence gives the time); or the account the summary runs as has to finish its AI setup or sign in to its AI provider again (the sentence names whose account). In all three the document's text is still searchable with `search_documents`. Pass the sentence on as a status; do not present it as the document's content.
 
 **When to use**: To get a one-shot orientation on a document before deciding whether to search it.
+
+### get_document_outline
+
+Lists a document's sections: `get_document_outline(document_key, page=1)`. Each line gives the section id (`s1`, `s2`, ...), its title, the pages it spans when the document has pages, how many passages it holds and a one-line summary, indented by level. Sections follow the document's headings; a document without headings is divided into page ranges or into runs of consecutive passages, and the answer says which. A section includes its subsections, and the top-level sections together cover the whole document exactly once. A long outline is split into pages of 150 sections; the answer names the next page.
+
+A document whose outline is not built yet, or that was indexed before outlines existed, answers one sentence saying so; search it meanwhile. Section summaries are written after the outline, on the same account as the per-document summary; until they are, the outline says they are missing and why.
+
+**When to use**: To decide which parts of a document answer a question before searching or reading, and as the map for reading a document section by section.
+
+### read_document_section
+
+Reads one section in reading order: `read_document_section(document_key, section_id, page=1)`, with an id the outline (or the document list in your prompt) gave. The text is the document's own, passage after passage, the section's subsections included. A long section is split into pages of whole passages, up to 30,000 characters each; the answer names the next page. An id that is not a section of that document answers "Section not found".
+
+**When to use**: To read a part of a document the outline named, and to check a document completely (below).
+
+### Answering a question that needs every passage
+
+A search returns the best ten passages for a query and cannot show that something is absent or that a list is complete. For questions such as "every obligation the regulation places on processors" or "is X mentioned anywhere", read the document section by section instead:
+
+1. `get_document_outline(document_key)` and take the top-level sections (level 1, no indentation); they cover the document once.
+2. Give each top-level section to its own sub-agent (one Agent call per section, issued together) with the question and the instruction to read it whole with `read_document_section`, every page, and to answer only from that text with the passages quoted and their section ids, or to say the section has nothing.
+3. Combine the answers yourself: merge duplicates, keep each finding's section id, and state which sections had nothing, so the reader sees the whole document was checked.
+
+Without sub-agents, read the top-level sections in turn yourself. Skip sections only when the outline's summaries rule them out, and say which you skipped.
 
 ### read_paper
 
@@ -55,7 +79,7 @@ The project-level stitched summary — the one-page synthesis spanning every ind
 
 ### search_documents
 
-Searches document content for topics, scales, definitions, or requirements across documents: `search_documents(query, document_keys=None, max_results=10)`. The search is semantic: passages are found by vector similarity and ordered by a reranker, so it finds conceptually related content as well as literal matches, but it is not an exact keyword or phrase match. `query` needs at least 2 characters and `max_results` is 1 to 10. Each passage is shown whole, with its file, document key and chunk id, up to 30,000 characters of passage text per answer; the first passage is always shown. A passage that does not fit is listed under "Not shown" by its key and chunk id; read it whole with `get_document_chunk`. A search scoped by `document_keys` looks among the workspace's best matches for the query, so a named document with no passage among them answers that none was found: try a more specific query, or `get_document_summary`. Without `document_keys` the search covers one workspace: the project the session is bound to, or, for a session bound to none, your own uploads that belong to no project. To search a specific project's documents from such a session, pass their keys.
+Searches document content for topics, scales, definitions, or requirements across documents: `search_documents(query, document_keys=None, max_results=10)`. Each passage names the section it is in (`Section: s4 — title`) when the document has an outline. The search is semantic: passages are found by vector similarity and ordered by a reranker, so it finds conceptually related content as well as literal matches, but it is not an exact keyword or phrase match. `query` needs at least 2 characters and `max_results` is 1 to 10. Each passage is shown whole, with its file, document key and chunk id, up to 30,000 characters of passage text per answer; the first passage is always shown. A passage that does not fit is listed under "Not shown" by its key and chunk id; read it whole with `get_document_chunk`. A search scoped by `document_keys` looks among the workspace's best matches for the query, so a named document with no passage among them answers that none was found: try a more specific query, or `get_document_summary`. Without `document_keys` the search covers one workspace: the project the session is bound to, or, for a session bound to none, your own uploads that belong to no project. To search a specific project's documents from such a session, pass their keys.
 
 **Best practices**:
 - Prefer 2-5 word topic phrases over single keywords
@@ -166,3 +190,5 @@ An entry for an item the QML does not ask yet is saved and listed under `warning
 - **Batch related searches**: When you need to search for multiple topics, issue all `search_documents` calls in a single response rather than one at a time
 - **Minimize iterations**: Aim to complete analysis in 5-7 tool calls total
 - **Prefer broad topic searches**: a search shows whole passages, so `get_document_chunk` is needed only for a passage listed under "Not shown"
+- **Use the outline to aim**: the section ids in your prompt or from `get_document_outline` tell you which section to read with `read_document_section` instead of searching repeatedly
+- **Completeness needs sections, not searches**: see "Answering a question that needs every passage"

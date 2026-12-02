@@ -157,6 +157,8 @@ QML, an assessment, an evaluation).
    - `mcp__plugin_askalot_askalot__list_indexed_documents` — discover what's there
    - `mcp__plugin_askalot_askalot__search_documents` — semantic search (vector similarity, reranked; not a keyword match); each passage whole with its document key and chunk id
    - `mcp__plugin_askalot_askalot__get_document_chunk` — read a passage whole by its document key and chunk id, for citation or one a search listed but did not show
+   - `mcp__plugin_askalot_askalot__get_document_outline` — a document's sections, each with an id and a one-line summary, to choose what to read
+   - `mcp__plugin_askalot_askalot__read_document_section` — one section's text in reading order, by the id the outline lists; read every top-level section when a question needs the whole document checked
 
 2. **Methodology library** — peer-reviewed survey-research literature
    covering the full lifecycle (design, sampling, fielding, analysis,
@@ -786,16 +788,19 @@ You have at most two sources at this step:
    that is perfectly valid — a project needs no documents at all.
 2. **The user's uploaded documents**, if they attached any. Your system
    prompt lists them under "Indexed documents of this project" (key, index
-   status, a one-line gist of each summary). The platform also writes their
+   status, a one-line gist of each summary, and each document's top-level
+   sections with their ids and one-line summaries). The platform also writes their
    stitched synthesis into the paper's `source_material` unit: it is in the
    research-paper cache in your system prompt (possibly truncated), and
    `read_paper(unit_key="source_material")` returns it whole.
 
 Read the list and the synthesis as an **index, not as content** — they tell you
 *what material exists* so you know what is worth pulling. Retrieve the actual
-passages with `search_documents` (each passage whole, with its document key and
-chunk id) and `get_document_chunk` (a passage a search listed but did not show)
-before you rely on anything specific.
+passages with `search_documents` (each passage whole, with its document key,
+chunk id and section) and `get_document_chunk` (a passage a search listed but
+did not show), or read a section in order with `read_document_section` (its id
+from the list or from `get_document_outline`), before you rely on anything
+specific.
 
 Two things it is **not**:
 

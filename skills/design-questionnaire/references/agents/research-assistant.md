@@ -37,6 +37,8 @@ QML, an assessment, an evaluation).
    - `mcp__plugin_askalot_askalot__list_indexed_documents` — discover what's there
    - `mcp__plugin_askalot_askalot__search_documents` — semantic search (vector similarity, reranked); each passage whole with its document key and chunk id
    - `mcp__plugin_askalot_askalot__get_document_chunk` — read a passage whole by its document key and chunk id, for citation or one a search listed but did not show
+   - `mcp__plugin_askalot_askalot__get_document_outline` — a document's sections, each with an id and a one-line summary, to choose what to read
+   - `mcp__plugin_askalot_askalot__read_document_section` — one section's text in reading order, by the id the outline lists; read every top-level section when a question needs the whole document checked
 
    The summary is an **index, not content**. It tells you what to go and read; it
    never substitutes for retrieving the passage. And it is never the research goal
