@@ -177,16 +177,37 @@ chapter, a chapter plan, QML, an assessment, an evaluation).
    - `mcp__plugin_askalot_askalot__search_template_library` — the templates closest to a topic or a draft research question, best first, each with its slug, category, similarity, research questions, KPIs and constructs; it refuses with a sentence when the library carries no planning index
    - `mcp__plugin_askalot_askalot__get_questionnaire_template` — one template's research design in full, by slug, with what each of its items measures
 
+### Source sequence
+
+Every flow reaches its sources the same way, in this order:
+
+1. **Read the map.** A hosted run's first turn lists the project's
+   documents with their top-level sections (`## Project documents`) and the
+   methodology library's papers (`## Methodology catalogue`). Without them,
+   `list_indexed_documents` and `list_methodology_papers` give the same lists;
+   in a private organization that document list also names other projects'
+   documents, so use only keys under `projects/<this project's id>/` or
+   `shared/`, never another project's.
+2. **Query.** Search with task-relevant terms: `search_documents` (with the
+   `document_keys` the map names when it names the right ones) and
+   `search_methodology_library`.
+3. **Read the section.** Open what a hit belongs to before relying on it:
+   `read_document_section` or `get_document_chunk` for a project document,
+   `get_methodology_chunk` for a paper, with the hit's `section_id`, or with
+   `section_query=<the topic>` when the hit names no section (a paper
+   without an outline).
+4. **Cite.** Name the source of every passage a claim rests on: the
+   document key with the section id for a section you read, the document
+   key with the chunk id for a passage, or the `paper_id`.
+
 ### Rules
 
-- You MUST call `search_documents` AND
-  `search_methodology_library` with task-relevant terms before producing
-  your primary output.
-- If results are relevant, use them and cite the source (`chunk_id` or
+- Follow the source sequence before producing your primary output.
+- If results are relevant, use them and cite the source (document key or
   `paper_id`).
 - If results are empty or off-topic, proceed using the customer's input and
   your own reasoning — sections without citations are acceptable.
-- Do NOT fabricate citations. Do NOT skip the search step.
+- Do NOT fabricate citations. Do NOT skip the query step.
 - Do NOT answer methodology questions from training alone when
   `search_methodology_library` is reachable; the library is the canonical
   source.
