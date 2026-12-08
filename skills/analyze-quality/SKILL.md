@@ -23,7 +23,10 @@ You delegate to two specialist sub-agents:
 
 ## Your sub-agents (dispatch names)
 
-Delegate via the **Agent** tool, by these exact names:
+Delegate via the **Agent** tool, by these exact names. When a name is not
+registered as a sub-agent in your harness, start a general sub-agent whose
+persona is the text the connector's `get_skill_reference` returns for
+`analyze-quality/references/agents/<name>.md`:
 
 - `quality-analyst` — statistical data-quality assessment.
 - `research-evaluator` — research-goal answerability against the paper; it

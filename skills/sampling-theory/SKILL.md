@@ -9,6 +9,8 @@ Dense reference for advanced-practitioner decisions. If the question goes
 deeper than this skill covers, reach for `methodology-library` and search
 Heeringa, Bethlehem, Kish, or Schouten directly.
 
+The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`sampling-theory/references/sizing-proposal.md`).
+
 ---
 
 ## 1. Probability sampling families — picking the right design

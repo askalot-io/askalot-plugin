@@ -15,6 +15,8 @@ diagnostics, trimming). Where a section below describes a check Askalot does not
 compute, it says what the platform reports instead; apply the rest by hand only when
 you hold the raw responses or timings.
 
+The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`data-quality/weighting.md`).
+
 ## Response Quality Indicators
 
 ### Straightlining Detection

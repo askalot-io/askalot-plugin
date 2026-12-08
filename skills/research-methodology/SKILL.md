@@ -9,6 +9,8 @@ Planning knowledge for turning a research topic into a well-defined survey resea
 
 Pilots, cognitive interviews and frame construction are steps the researcher carries out. Where this file calls for one, recommend it in the paper or to the researcher; do not report it as done.
 
+The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`survey-design/standard-scales.md`).
+
 ## Table of Contents
 
 - [Key Planning Principles](#key-planning-principles)

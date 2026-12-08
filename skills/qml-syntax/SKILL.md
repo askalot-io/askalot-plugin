@@ -30,6 +30,7 @@ QML is a YAML-based markup language for creating formally verified survey questi
 - §6 codeInit, codeBlocks, the verified Python subset, variable discipline
 - §7 Patterns · §8 Pitfalls · §9 Conditional messages, branching, QuestionGroup aggregation · §10 Pre-validation checks · complete example
 - Reference files beside this one: [`matrix-constraint-patterns.md`](matrix-constraint-patterns.md) (matrix postcondition patterns), [`complex-types.md`](complex-types.md) (QuestionGroup / MatrixQuestion examples)
+- The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`qml-syntax/complex-types.md`, `survey-design/standard-scales.md`).
 
 ## Core Structure
 

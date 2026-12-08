@@ -17,6 +17,8 @@ stem), `krosnick2010questionnaire` (Krosnick & Presser) and
 `deleeuw2008international` (Campanelli, ch. 10 "Testing Survey
 Questions"). Page numbers are the library text's pages.
 
+The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`survey-design/standard-scales.md`).
+
 Some numbers here are common psychometric rules of thumb that no
 library source states: they are marked **rule of thumb**. Give them as
 conventions, never with a library citation.

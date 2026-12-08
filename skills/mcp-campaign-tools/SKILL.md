@@ -5,6 +5,8 @@ description: Use when managing survey projects, campaigns, sampling strategies, 
 
 # MCP Campaign Management Tools Reference
 
+The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`sampling-theory/references/sizing-proposal.md`).
+
 ## Scope
 
 **Covers**: Project setup, campaign creation, sampling strategy design, pool generation, survey operations, interviewer management, and quality assessment via Portor MCP server.

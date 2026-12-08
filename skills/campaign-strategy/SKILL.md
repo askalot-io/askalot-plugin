@@ -7,6 +7,8 @@ description: Use when advising on adaptive survey design, sampling strategies, q
 
 For use by campaign manager AI agents when advising on sampling strategies, quota design, and respondent pool optimization.
 
+The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`sampling-theory/references/sizing-proposal.md`).
+
 ## Core Framework: Adaptive Survey Designs
 
 Adaptive survey designs optimize data collection quality by assigning different strategies to different population units based on available information. The framework consists of six ingredients:

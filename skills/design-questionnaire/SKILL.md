@@ -31,7 +31,9 @@ conversational prose; no organization name is given to you.
 
 Delegate via the **Agent** tool. The sub-agents are generic, stateless, and
 seeded from this skill's persona reference assets — dispatch them by these
-exact names:
+exact names. When a name is not registered as a sub-agent in your harness, start a
+general sub-agent whose persona is the text the connector's `get_skill_reference`
+returns for `design-questionnaire/references/agents/<name>.md`:
 
 - `research-assistant` — reference-document analysis + research paper drafting.
 - `qml-planner` — research paper → ordered chapter plan (structural only),

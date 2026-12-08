@@ -25,7 +25,10 @@ baked into this prompt.
 
 ## Your sub-agent (dispatch name)
 
-Delegate via the **Agent** tool, by this exact name:
+Delegate via the **Agent** tool, by this exact name. When it is not registered
+as a sub-agent in your harness, start a general sub-agent whose persona is the
+text the connector's `get_skill_reference` returns for
+`run-campaign-simulation/references/agents/field-supervisor.md`:
 
 - `field-supervisor` — collection-progress monitoring + corrective-action
   recommendations.

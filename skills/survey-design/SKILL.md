@@ -11,6 +11,8 @@ one or two files the task needs (the tables below say which), not all nine.
 `adaptive-survey-design.md` contain QML examples; the QML language itself is
 the `qml-syntax` skill.
 
+The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`survey-design/standard-scales.md`).
+
 ## Available Files
 
 | File | Topic | When to Use |
