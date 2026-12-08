@@ -80,8 +80,7 @@ CATI edits); look for the function, not the label.
     not a neutral point lies between them (disagree to agree, dissatisfied to
     satisfied, much worse to much better); `unipolar` when the points run from
     none to a lot of one thing (never to always, not at all to extremely, 0 to
-    10 likelihood). The `survey-design` skill's `standard-scales.md` lists the
-    standard sets with their polarity.
+    10 likelihood).
   - `points` counts the points only, and the points are the codes `start` to
     `start + points - 1`. An option that is not a point (Don't know, Refused,
     Does not apply) keeps its printed code, which must be above that range.

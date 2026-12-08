@@ -5,7 +5,7 @@ description: Use when planning survey research, defining target populations, ope
 
 # Research Methodology for Survey Research
 
-Planning knowledge for turning a research topic into a well-defined survey research paper: causality model, population and frame, sizing inputs, construct operationalization, and the error sources the design has to manage. Item-level wording, scale and ordering rules are the planner's and writer's (`survey-design` skill); this file covers them only as far as planning needs. For a claim that needs a citation, search the methodology library (`search_methodology_library`) rather than quoting a figure from this file.
+Planning knowledge for turning a research topic into a well-defined survey research paper: causality model, population and frame, sizing inputs, construct operationalization, and the error sources the design has to manage. Item-level wording, scale and ordering rules are the planner's and writer's (`survey-design` skill); this file covers them only as far as planning needs. For a claim that needs a citation, search the methodology library (`search_methodology_library`) rather than quoting a figure from this file. In the paper, quote at most 150 consecutive words from any one library work, with its citation, and paraphrase the rest; a longer copied run is refused as `quotation_too_long`.
 
 Pilots, cognitive interviews and frame construction are steps the researcher carries out. Where this file calls for one, recommend it in the paper or to the researcher; do not report it as done.
 

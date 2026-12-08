@@ -59,6 +59,22 @@ A `unit_key` the paper does not declare is refused as `invalid_paper_key`.
 organization, or a block that is not yours, below): do not retry it, and tell
 the customer what the refusal said.
 
+## Quoting the methodology library
+
+The paper is what the customer publishes. You may read whole library passages
+where a tool serves them, but quote at most 150 consecutive words from any one
+library work in anything you write into the paper, with its citation, and put
+the rest in your own words. The limit holds for each chapter as it reads, so a
+quotation continued in the next unit of the same chapter counts as one. It holds
+for a quotation translated into the paper's language too, which the check below
+cannot see, so keep a translated quotation within 150 words yourself. A write
+that would leave a longer copied run is refused as `quotation_too_long`, naming
+the work (`paper_id`, `citation`) and the run it found (`run_words`); nothing is
+written. Shorten the quotation or paraphrase it, then edit again.
+`quotation_check_unavailable` means the check itself could not run and nothing
+was written: do not rewrite the text or retry, and tell the customer the paper
+cannot be edited until the quotation check is back.
+
 ## Writing into an empty chapter
 
 An unwritten unit has an empty `body` and `written: false`, and its

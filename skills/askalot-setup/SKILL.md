@@ -131,10 +131,15 @@ try.
 
 ## 5. End the plugin's sign-in
 
-The plugin's OAuth sign-in is not an API token and does not appear in
-Profile Settings, whose token list holds API tokens only. It ends in one
-of these ways:
+The plugin's OAuth sign-in is not an API token: it is listed in Profile
+Settings under **Claude and other AI apps**, not in the API token list. It
+ends in one of these ways:
 
+- **From Profile Settings**: each sign-in is one row (the app, the
+  organization it acts in, when it signed in and when it last renewed) with
+  a **Revoke** button. Revoking ends that sign-in wherever it is used; its
+  next MCP call gets a 401 and it has to sign in again. Other sign-ins,
+  such as another machine's, stay.
 - **From the machine that holds it**: sign out of the Askalot server in
   Claude Code (its `/mcp` menu). The next MCP call gets a 401 and the
   browser handshake runs again.
@@ -146,10 +151,10 @@ of these ways:
 - **By disuse**: the access token lasts 1 hour and the refresh token
   30 days, so a sign-in nothing uses for 30 days is dead.
 
-For a lost or stolen machine, change the password (Profile Settings) or
-reset it from the sign-in page: that ends the lost machine's sign-in along
-with every other. A user who cannot do that, or who wants only that one
-machine's sign-in ended, contacts Askalot (`info@askalot.io`), and an
+For a lost or stolen machine, revoke its row under **Claude and other AI
+apps** in Profile Settings; to end every sign-in at once, change the
+password (Profile Settings) or reset it from the sign-in page. A user who
+cannot sign in to do either contacts Askalot (`info@askalot.io`), and an
 operator revokes it. Say so plainly to a user who asks: revoking API
 tokens in Profile Settings does not touch it.
 

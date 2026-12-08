@@ -90,7 +90,7 @@ For rating items (part of D9), with `standard-scales.md` (`survey-design`
 skill) as the reference:
 
 - **Declared.** A Radio or Dropdown rating question declares its scale
-  (`qml-syntax` §4.10), so the quality measures, the exports and the Gold
+  (its `scale` block), so the quality measures, the exports and the Gold
   scale score read it in every language.
 - **Direction of codes.** The lowest code is the negative or low end and the
   highest point the positive or high end. A scale coded the other way loads

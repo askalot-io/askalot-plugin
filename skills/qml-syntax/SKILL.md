@@ -884,7 +884,7 @@ Execute Python code after item responses:
 
 #### 6.4 Supported Python Features (Z3-Verifiable Subset)
 
-Code blocks are statically analyzed by the Z3 SMT solver. **Only use features listed here.** Anything else is either refused (an `unsafe_code` error) or runs at runtime while the validator leaves the variable it computes unconstrained, so every gate reading that variable is unverified.
+Code blocks are statically analyzed by the Z3 SMT solver. **Only use features listed here.** Anything else is either refused (an `unsafe_code` error) or runs at runtime while the validator leaves the variable it computes unconstrained, so every gate reading that variable is unverified: such a condition carries an `inexact_condition` (or, for dictionaries, string methods and `:=`, a `skipped_condition`) warning, and D4 counts it. An `if` test the validator cannot model (one reading an answer that may be unanswered, or built from an unverified construct) lets either branch run, so a check is proven only if it holds on every branch. The main verified and runs-but-unverified forms are held by one test, `askalot_qml` `tests/integration/test_unverified_constructs.py` (`VERIFIED` / `UNVERIFIED`), which the public QML syntax page cites too.
 
 **Data Types:**
 - **Integers**: every number is a whole number
@@ -913,7 +913,7 @@ Code blocks are statically analyzed by the Z3 SMT solver. **Only use features li
 
 **Built-in Functions:**
 - **`sum([...])`** over a literal list or a comprehension with literal `range` bounds, **`abs(x)`**, and **`int(<comparison>)`** (`int(q.outcome > 3)` is 0 or 1) are verified.
-- `len`, `min`, `max`, `sorted`, `bool()` and `**` run but are not verified when they compute a code-block variable. Use explicit arithmetic and `if`/`else` instead.
+- `len`, `min`, `max`, `round`, `sorted`, `bool()` and `**` run but are not verified when they compute a code-block variable. Use explicit arithmetic and `if`/`else` instead (`bool(x)` is `int(x != 0)`). A comprehension is verified only inside `sum([...])` with literal `range` bounds; `sum([x for x in [a, b]])` is not.
 - `math`, `random`, `statistics`, `itertools`, `functools`, `collections` and `re` are available without `import` (whole-number members only); nothing they compute is verified.
 
 #### 6.5 NOT Supported in Code Blocks

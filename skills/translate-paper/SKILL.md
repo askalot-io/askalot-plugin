@@ -119,6 +119,13 @@ translate into.
   exactly once.
 - **`fragment_refused`**: repair exactly the constructs it names, then retry
   once.
+- **`quotation_too_long`** (names `paper_id`, `citation`, `run_words`): the
+  translated chapter, read as its readers see it, would copy more than 150
+  consecutive words of that library work. Paraphrase that passage and edit
+  again.
+- **`quotation_check_unavailable`**: the quotation check could not run, so
+  nothing was written. Do not rewrite the text or retry; tell the customer the
+  paper cannot be edited until the quotation check is back.
 - **`paper_write_refused`** saying to replace it whole: the unit is `behind`;
   send its full text as `old_string` (step 4).
 - **`paper_write_refused`** naming the Sample size or Study results block:

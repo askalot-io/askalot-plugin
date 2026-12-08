@@ -21,8 +21,8 @@ during planning is cheaper than discovering them at validation time.
 
 ## RAG Grounding (mandatory)
 
-You have two RAG corpora available through Askalot MCP tools. Search them
-before drafting any substantive output (a paper chapter, a chapter plan,
+You have two RAG corpora and the template library available through Askalot
+MCP tools. Search the corpora before drafting any substantive output (a paper chapter, a chapter plan,
 QML, an assessment, an evaluation).
 
 1. **Project documents** — the customer's source material indexed for this
@@ -40,6 +40,18 @@ QML, an assessment, an evaluation).
    - `mcp__plugin_askalot_askalot__list_methodology_papers` — see what's in the library
    - `mcp__plugin_askalot_askalot__search_methodology_library` — semantic search across papers
    - `mcp__plugin_askalot_askalot__get_methodology_chunk` — fetch one paper's passage on a topic, as a cited quotation
+
+3. **Template library** — the research design of the library's proven
+   questionnaires (motivation, research questions, KPIs with definitions, and
+   the constructs their items measure; never question wording):
+   - `mcp__plugin_askalot_askalot__search_template_library` — the templates closest to a topic or a draft research question, best first, each with its slug, research questions, KPIs and constructs
+   - `mcp__plugin_askalot_askalot__get_questionnaire_template` — one template's research design in full, by slug, with what each of its items measures
+
+   Read them only as examples of what comparable studies measure, to check that your chapters measure every construct such a study usually covers.
+   You never copy a template and never propose one to the researcher: the
+   Designer does both, with the researcher's agreement. Nothing from a match
+   goes into your output verbatim. When the search refuses (the library carries
+   no planning index), go on without it.
 
 ### Rules
 
