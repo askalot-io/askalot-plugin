@@ -413,7 +413,11 @@ input:
 The outcome is the sum of the ticked keys (a bitmask), so every key is a positive power
 of 2; the loader refuses any other key. Test one option with a literal mask,
 `q_x.outcome & 4 > 0` ("Option C is ticked", verified by Z3); `q_x.outcome == 4` means
-Option C and nothing else.
+Option C and nothing else. To limit how many options are ticked, count them with
+arithmetic, which is verified:
+`(q_x.outcome & 1) + (q_x.outcome & 2) // 2 + (q_x.outcome & 4) // 4 + (q_x.outcome & 8) // 8 <= 2`.
+Adding bit tests up as numbers (`(q_x.outcome & 1 > 0) + (q_x.outcome & 2 > 0) <= 2`)
+runs but is not verified (`skipped_condition`).
 
 #### 4.4 Dropdown (Single Selection from List)
 ```yaml
@@ -706,7 +710,7 @@ Control item visibility based on previous responses or variables:
 ```yaml
 precondition:
   - predicate: q_age.outcome >= 18 and q_marital_status.outcome == 2
-  - predicate: employment_status == "employed"  # Using variables
+  - predicate: employment_status == 1  # A variable holding a whole-number code
 ```
 
 **An item that was not asked has an outcome of `None`.** A predicate that reads the
@@ -727,23 +731,23 @@ reachable wherever it was, while repeating the gate narrows the owner to the ref
 branch. Guard when the owner should stay independently reachable; repeat the gate when
 the two belong together. The guard costs no verification: the validator models whether
 an item was answered, so `q_x.outcome is None` / `is not None` on a plain question is
-proven like any other comparison, provided the guard comes before every other read of
-that outcome, and of any variable, in the condition (written after one, it is reported as
-`skipped_condition`; on a Roster or capped-Group member, a matrix or a Range item it
-is runtime-only; a QuestionGroup's `qg.outcome is not None` is proven, §9.3). If
+proven like any other comparison, provided the guard comes before, and guards, every
+other read of that outcome and of any variable in the condition (`X.outcome is not None
+and …`, `X.outcome is None or …`; written anywhere else it is reported as
+`skipped_condition`, and so is a None test on a variable; on a Roster or capped-Group
+member or a Range item it is runtime-only; a QuestionGroup's `qg.outcome is not None` is
+proven, §9.3). If
 `q_pregnant` is asked only when
 `q_sex.outcome == 2 and q_age.outcome <= 49`, an item gated on `q_pregnant.outcome != 1`
 should repeat that gate rather than rely on `None != 1` happening to be true. This is the
 same "no inheritance" rule `qml-preconditions` states for sibling items, applied across
 gates.
 
-A comparison that fails on `None` (ordering, arithmetic) on an item that may be
-unanswered is proven only where the failure decides the condition: under `and`, or in
-the last operand of an `or`. Under `not`, in an earlier `or` operand, or anywhere in a
-postcondition, the validator reports `inexact_condition` (warning): a contradiction is
-still found, but the condition is not proven always reachable / always satisfied. The
-same guard clears it (`q_x.outcome is not None and (…)` in a precondition,
-`q_x.outcome is None or (…)` in a postcondition).
+The validator models a comparison that fails on `None` (ordering, arithmetic) where it
+fails: the precondition is unsatisfied, the postcondition waived. So its verdicts already
+count the respondents who skipped the item; the guard (`q_x.outcome is not None and (…)`
+in a precondition, `q_x.outcome is None or (…)` in a postcondition) is how you say which
+outcome you meant.
 
 An item that **was** asked and left unanswered is a separate, runtime case: see
 `qml-preconditions`.
@@ -822,7 +826,7 @@ questionnaire:
   codeInit: |
     # These variables are global throughout the questionnaire
     total_score = 0
-    risk_level = "low"
+    risk_level = 0
 
   blocks:
     - id: b_first
@@ -854,7 +858,7 @@ questionnaire:
     # outcome here — an outcome is produced by the respondent's answer (or a
     # later codeBlock that derives it), never seeded before the item runs.
     total_score = 0
-    category = "standard"
+    category = 1
 ```
 
 #### 6.3 Item-Level Code Blocks
@@ -864,15 +868,16 @@ Execute Python code after item responses:
   kind: Question
   title: "Rate your overall satisfaction"
   codeBlock: |
-    # All variables are global
+    # All variables are global. Codes, not text: 3 = highly satisfied,
+    # 2 = satisfied, 1 = unsatisfied (a text value is not verified)
     if q_satisfaction_score.outcome >= 8:
-        satisfaction_category = "highly_satisfied"
+        satisfaction_category = 3
         bonus_points = 10
     elif q_satisfaction_score.outcome >= 5:
-        satisfaction_category = "satisfied"
+        satisfaction_category = 2
         bonus_points = 5
     else:
-        satisfaction_category = "unsatisfied"
+        satisfaction_category = 1
         bonus_points = 0
     
     # Modifying global variable
@@ -885,21 +890,22 @@ Execute Python code after item responses:
 
 #### 6.4 Supported Python Features (Z3-Verifiable Subset)
 
-Code blocks are statically analyzed by the Z3 SMT solver. **Only use features listed here.** Anything else is either refused (an `unsafe_code` error) or runs at runtime while the validator leaves the variable it computes unconstrained, so every gate reading that variable is unverified: such a condition carries an `inexact_condition` (or, for dictionaries, string methods and `:=`, a `skipped_condition`) warning, and D4 counts it. An `if` test the validator cannot model (one reading an answer that may be unanswered, or built from an unverified construct) lets either branch run, so a check is proven only if it holds on every branch. The main verified and runs-but-unverified forms are held by one test, `askalot_qml` `tests/integration/test_unverified_constructs.py` (`VERIFIED` / `UNVERIFIED`), which the public QML syntax page cites too.
+Code blocks are statically analyzed by the Z3 SMT solver. **Only use features listed here.** Anything else is either refused (an `unsafe_code` error) or runs at runtime while the validator takes the value it computes for no number, so every gate reading that variable is left out of verification: such a condition carries an `inexact_condition` (or, for dictionaries, string methods and `:=`, a `skipped_condition`) warning, and D4 counts it. An `if` test the validator cannot model (one reading an answer that may be unanswered, or built from an unverified construct) lets either branch run, so a check is proven only if it holds on every branch. A statement outside this subset also leaves unverified the answer of every item it touches other than by reading one whole number of it, and it may stop the code as an error does, so the validator does not assume the statements after it ran: keep what must stay verified before it, or in another item's codeBlock (only a literal assigned to a variable is known not to stop it). A statement of this subset that reads a value the validator does not verify is treated the same way: what it sets is unverified and the statements after it are not assumed to have run. The main verified and runs-but-unverified forms are held by one test, `askalot_qml` `tests/integration/test_unverified_constructs.py` (`VERIFIED` / `UNVERIFIED`), which the public QML syntax page cites too.
 
 **Data Types:**
 - **Integers**: every number is a whole number
-- **Booleans**: `True`/`False` count as `1`/`0`. Use `0`/`1` in code for clarity.
-- **Strings**: usable for assignment and for `==` / `!=` / `in [literals]` tests only (`track = "detailed"`, `track == "detailed"`). Arithmetic, ordering or a method on a string is not verified.
+- **Booleans**: write `0`/`1`. `True`/`False` run but are not verified, in a condition or as a value a code block stores.
+- **Strings run but are never verified.** A codeBlock that writes text (`track = "detailed"`) leaves the variable unverified, so every condition reading it is left out of verification and carries an `inexact_condition` warning (the same holds for `None` and for a copy of the answer to a question that may not be asked), and a condition that compares text (`track == "detailed"`, `q_text.outcome == "yes"`) is a `skipped_condition`. Code a routing key as a whole number (`track = 1`, with a comment naming what 1 means).
 - **Lists/Tuples/Sets**: only as **literals** in `in`/`not in` tests and inside `sum([...])`
 
 **Operators:**
 - **Arithmetic**: `+`, `-`, `*`, and `//` (floor division) or `%` (modulo) **by a positive integer literal** (`x // 2`, `x % 3`; by a variable they run but are not verified). Whole numbers only: `/`, a decimal literal, `float()`, a negative power and fractional functions (`math.sqrt`, `statistics.mean`, `random.random`) make the QML refuse to load. Scale instead (`100 * part // 4`).
-- **Bit test**: `x & <literal>` (the Checkbox idiom, §4.3)
+- **Bit test**: `x & <literal>` (the Checkbox idiom, §4.3), verified in a precondition or postcondition; in a code block it runs but the variable it computes is not verified
 - **Comparison**: `<`, `<=`, `>`, `>=`, `==`, `!=` (chained comparisons like `a < b < c` also work)
 - **Boolean**: `and`, `or`, `not`
-- **Membership**: `in`, `not in` (for list, tuple, set literals)
-- **Unary**: `-` (negation), `+`
+- **Membership**: `in`, `not in` a literal list or tuple of whole numbers
+- **Unary**: `-` (negation)
+- In a code block a comparison, a membership test and `and` / `or` / `not` are verified as a test (of an `if`, of a ternary, inside `int()`). Stored as a value (`flag = x > 3`) they are not: write `flag = int(x > 3)`.
 
 **Control Flow:**
 - **Conditionals**: `if`, `elif`, `else` (nested to arbitrary depth), and the ternary `a if c else b`
@@ -908,14 +914,16 @@ Code blocks are statically analyzed by the Z3 SMT solver. **Only use features li
 **Variable Operations:**
 - **Assignment**: `variable = value`
 - **Multi-target assignment**: `a = b = value` (tuple unpacking `a, b = 1, 2` runs but is not verified)
-- **Augmented Assignment**: `+=`, `-=`, `*=`, `//=`, `%=`
-- **Item Outcome Access**: `item_id.outcome` (read)
-- **Item Outcome Assignment**: `item_id.outcome = value` (write). A codeBlock that answers an item the walk has not reached yet means that item is never asked.
+- **Augmented Assignment** of a variable: `+=`, `-=`, `*=`, and `//=`, `%=` by a positive integer literal
+- **Item Outcome Access**: `item_id.outcome` (read), one whole number at a time: a single answer, one matrix cell (`m.outcome[0][1]`), a Range end (`.low` / `.high`). One answer of a QuestionGroup (`g.outcome[1]`), a row or a whole list (`row = m.outcome[0]`) and a Textarea's answer run but are not verified in a code block.
+- **Item Outcome Assignment**: `item_id.outcome = value` (write) for a single-answer question, one matrix cell `m.outcome[0][1] = value`. A codeBlock that answers an item the walk has not reached yet means that item is never asked. Any other store runs but leaves that answer unverified: an update (`q.outcome += 1`), `None`, text or a list stored into an answer, a store into a Range answer (`r.outcome = [1, 5]`) or into one answer of a QuestionGroup, a store through a variable (`a.outcome = 1`), a method (`q.from_outcome(1)`).
 
 **Built-in Functions:**
-- **`sum([...])`** over a literal list or a comprehension with literal `range` bounds, **`abs(x)`**, and **`int(<comparison>)`** (`int(q.outcome > 3)` is 0 or 1) are verified.
+- **`sum([...])`** over a literal list or a comprehension with literal `range` bounds, **`abs(x)`**, and **`int(<comparison>)`** (`int(q.outcome > 3)` is 0 or 1) are verified, each with one positional argument (`sum(xs, start=0)` and `int(x)` of a number are not), the comprehension as a list (`sum([x for i in range(3)])`; the generator form `sum(x for i in range(3))` is not, and at runtime it cannot read a variable), and only while no code assigns to the built-in's name (`abs = 0` leaves every `abs(...)` unverified).
 - `len`, `min`, `max`, `round`, `sorted`, `bool()` and `**` run but are not verified when they compute a code-block variable. Use explicit arithmetic and `if`/`else` instead (`bool(x)` is `int(x != 0)`). A comprehension is verified only inside `sum([...])` with literal `range` bounds; `sum([x for x in [a, b]])` is not.
 - `math`, `random`, `statistics`, `itertools`, `functools`, `collections` and `re` are available without `import` (whole-number members only); nothing they compute is verified.
+
+**Preconditions and postconditions have a narrower verified grammar.** A condition is verified only when built from answer reads (`q.outcome`, a QuestionGroup or matrix cell by literal indices, a Range end `.low` / `.high`), variables, whole-number literals, comparisons (chained too), `in` / `not in` a literal list or tuple of whole numbers, `and` / `or` / `not`, `+` / `-` / `*`, `//` and `%` by a positive literal, `&` by a literal mask or between two Checkbox answers, and a None test on an answer placed before, and guarding, the condition's other reads (§5.1). A Textarea answer appears only in a None test, a truth test or a comparison with a whole-number literal. Anything else runs during the interview but is left out of the proof and reported as a `skipped_condition` warning naming the construct: a text comparison, a call (`sum`, `len`, `all`, `any`, `abs`), a ternary, a comprehension, `True`/`False`, a None test on a variable, an item read without `.outcome` (`q_age > 18`), and a comparison used as a number (`(a.outcome == 1) + (b.outcome == 1) <= 1`; `int(<comparison>)` is verified in a code block only). The same test file holds those lists (`PREDICATE_VERIFIED` / `PREDICATE_UNVERIFIED`).
 
 #### 6.5 NOT Supported in Code Blocks
 
@@ -939,21 +947,19 @@ try: ...                       # try/except (naming `Exception` is an undefined-
 except: ...
 ```
 
-**Folds inside a precondition or postcondition are a different case.** Over
-MatrixQuestion cells and QuestionGroup answers, `sum([...])`, `all([...])` and
-`any([...])` over comprehensions with **literal** range bounds are lowered to Z3:
+**Folds inside a precondition or postcondition are not verified.** `sum([...])`,
+`all([...])`, `any([...])` and `len(set([...]))` are calls: they run, but the condition is
+reported as `skipped_condition`. Write the fold out cell by cell, which is verified:
 ```python
-sum([m.outcome[0][k] for k in range(4)]) == 100                  # lowered (z3.Sum)
-all([m.outcome[j][k] >= 1 for j in range(3) for k in range(4)])  # lowered (And)
-all([m.outcome[j][k] == m.outcome[k][j] for j in range(4) for k in range(4) if k > j])
+m.outcome[0][0] + m.outcome[0][1] + m.outcome[0][2] + m.outcome[0][3] == 100   # a fixed sum
+m.outcome[0][0] >= 1 and m.outcome[0][1] >= 1 and m.outcome[1][0] >= 1        # every cell
+m.outcome[0][1] == m.outcome[1][0] and m.outcome[0][2] == m.outcome[2][0]      # symmetry
+r.outcome[0] != r.outcome[1] and r.outcome[0] != r.outcome[2] and r.outcome[1] != r.outcome[2]  # distinct ranks
 ```
-Runtime-only (reported as `skipped_condition`, listed under `coverage_gaps`):
-`len(set([...])) == N` over matrix cells or QuestionGroup answers, `min`/`max` folds,
-non-literal range bounds (`range(j+1, 4)`), and the whole answer or a whole row read as
-a value (`sum(qg.outcome)`, `m.outcome[0]`). A fold that does arithmetic or an ordering
-on a cell (`sum`, `>=`) raises when a cell is unanswered; see
-`matrix-constraint-patterns.md` ("Unanswered cells") for what that costs and how to
-refuse an incomplete answer.
+The whole answer or a whole row read as a value (`qg.outcome == 1`, `m.outcome[0]`) is
+runtime-only too. A comparison that does arithmetic or an ordering on a cell raises when
+the cell is unanswered; see `matrix-constraint-patterns.md` ("Unanswered cells") for what
+that costs and how to refuse an incomplete answer.
 
 `print()` runs and its output is discarded.
 
@@ -1037,7 +1043,7 @@ formal verification.**
 
 1. **Accumulate** across items — a running counter or sum (`risk_score += 20`).
 2. **Derive** a value from multiple outcomes (`actual_hours = q_end.outcome - q_break.outcome`).
-3. **Classify** an outcome into a routing key (`if q_path.outcome == 1: track = "detailed"`).
+3. **Classify** an outcome into a routing key, coded as a whole number (`if q_path.outcome == 1: track = 1`).
 4. **Consolidate** mutually exclusive producers into one name (`age` set by either `q_age_dob` or `q_age_manual`, never both).
 
 If a variable does none of these, delete it and reference the outcome directly.
@@ -1280,7 +1286,7 @@ instead of routing it, and the respondent cannot leave the item.
 
 #### 7.4 Scoring Pattern
 Accumulate a score in an integer variable and gate on the score itself. A second
-variable that only re-labels the score (`risk_category = "high"`) is worth creating
+variable that only re-labels the score (`risk_category = 3`) is worth creating
 only when several gates read it (§6.7).
 ```yaml
 questionnaire:
@@ -1380,7 +1386,7 @@ While QML doesn't support dynamic text interpolation directly, you can use Comme
   kind: Comment
   title: "As a high-income earner, you may qualify for premium services"
   precondition:
-    - predicate: income_category == "high"
+    - predicate: income_category == 3  # 3 = high, a whole-number code
 ```
 
 #### 9.2 Complex Branching Logic
@@ -1390,9 +1396,9 @@ While QML doesn't support dynamic text interpolation directly, you can use Comme
   title: "Choose your survey path"
   codeBlock: |
     if q_initial_path.outcome == 1:
-        survey_path = "detailed"
+        survey_path = 1  # detailed
     else:
-        survey_path = "quick"
+        survey_path = 2  # quick
   input:
     control: Radio
     labels:
@@ -1403,14 +1409,14 @@ While QML doesn't support dynamic text interpolation directly, you can use Comme
 - id: q_detailed_1
   kind: Question
   precondition:
-    - predicate: survey_path == "detailed"
+    - predicate: survey_path == 1
   # ...
 ```
 
 #### 9.3 Aggregating QuestionGroup Responses
 Z3 holds one variable per **QuestionGroup** answer, so a precondition or
-postcondition that reads `qg.outcome[i]` (literal `i`, or a comprehension
-variable: `sum(qg.outcome[i] for i in range(3)) >= 9`) is verified. The
+postcondition that reads `qg.outcome[i]` with a literal `i`
+(`qg.outcome[0] + qg.outcome[1] + qg.outcome[2] >= 9`) is verified. The
 proof accounts for the two ways an answer is `None`: the whole group is `None`
 until answered (gated out, or shown and left blank), so every `qg.outcome[i]`
 read fails a precondition then; and an answered group leaves unanswered slots
@@ -1438,11 +1444,11 @@ reads the answers runs at runtime, but the variable it computes is not proven
 
     # Categorize based on total (3 questions, scale 1-5, so range 3-15)
     if total_rating >= 12:
-        service_satisfaction = "excellent"
+        service_satisfaction = 3  # excellent
     elif total_rating >= 9:
-        service_satisfaction = "good"
+        service_satisfaction = 2  # good
     else:
-        service_satisfaction = "needs_improvement"
+        service_satisfaction = 1  # needs improvement
   scale:
     polarity: unipolar
     points: 5
@@ -1457,10 +1463,10 @@ reads the answers runs at runtime, but the variable it computes is not proven
 ```
 
 **QuestionGroup vs Matrix.** A **`MatrixQuestion`** models each cell
-(`m.outcome[j][k]`) too, and its folded shapes — `sum([...]) == K`,
-`all([...])` / `any([...])` with literal range bounds — are lowered to Z3 the
-same way (see `matrix-constraint-patterns.md`). To verify an aggregate,
-write it in the condition itself, not in a codeBlock.
+(`m.outcome[j][k]`) too. To verify an aggregate, write it in the condition
+itself, cell by cell (`m.outcome[0][0] + m.outcome[0][1] == 100`), not as a
+`sum` / `all` / `any` fold and not in a codeBlock (see
+`matrix-constraint-patterns.md`).
 
 ### 10. Testing and Validation Guidelines
 
@@ -1483,7 +1489,7 @@ questionnaire:
     # Classification key: produced in b_employment (q_income) and read by the
     # closing premium-offer message. Every codeInit variable must be both
     # produced by a codeBlock and read by a consumer (see §6.7).
-    customer_segment = "standard"
+    customer_segment = 1  # 1 = standard, 2 = standard plus, 3 = premium
     
   blocks:
     - id: b_basic_info
@@ -1572,9 +1578,9 @@ questionnaire:
             # Classify the income bracket into a routing key (justification: classify).
             # q_income.outcome is the label key (1-6), not a dollar amount.
             if q_income.outcome >= 5:
-                customer_segment = "premium"
+                customer_segment = 3
             elif q_income.outcome >= 3:
-                customer_segment = "standard_plus"
+                customer_segment = 2
           input:
             control: Dropdown
             labels:
@@ -1590,7 +1596,7 @@ questionnaire:
           title: "As a premium customer, you qualify for our exclusive offers."
           precondition:
             # Consumer: customer_segment is produced in q_income and read here.
-            - predicate: customer_segment == "premium"
+            - predicate: customer_segment == 3
 
         - id: q_thank_you
           kind: Comment

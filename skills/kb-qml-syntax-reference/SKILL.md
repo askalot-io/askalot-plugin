@@ -21,6 +21,17 @@ When the agent has Askalot MCP access, prefer
 the MCP tool already speaks docs-relative paths and gives the agent the
 rewritten markdown ready for further chaining via `docs://...` references.
 
+The page states once which conditions the validator verifies (Conditional
+Logic, "Which conditions are verified"): a closed set of forms, held by the
+askalot_qml test `tests/integration/test_unverified_constructs.py`. A text
+comparison, a call (`sum`, `len`, `all`, `any`), a ternary, a comprehension,
+a comparison used as a number (`(a.outcome == 1) + (b.outcome == 1) <= 1`)
+or `True` / `False` in a precondition or postcondition runs during the
+interview but is not verified: the validator reports it as a
+`skipped_condition` warning naming the construct. To limit how many options
+of a Checkbox are ticked, count them with arithmetic, which is verified:
+`(q.outcome & 1) + (q.outcome & 2) // 2 + (q.outcome & 4) // 4 <= 2`.
+
 The bundled distilled skill remains the right starting point for in-context
 authoring: it carries the exact field names, kinds, and patterns the
 Askalot Z3 validator expects.
