@@ -13,7 +13,7 @@ description: Use when writing preconditions, postconditions, or conditional logi
 
 ## Critical Rule: Gates Never Cascade From a Sibling Item
 
-Blocks are displayed in their defined order, but items within a block are ordered by dependency topology -- items at the same dependency level can appear in any order. A precondition does NOT cascade from one item to the next: an item's gate covers that item only. Every conditional item must therefore be gated by its own complete condition -- either on the item, or by the block it sits in.
+Blocks and their items are asked in the order they are written, so write every item after the items its conditions read: a condition that reads an item written later is a `file_order_conflict` error. A precondition does NOT cascade from one item to the next: an item's gate covers that item only. Every conditional item must therefore be gated by its own complete condition -- either on the item, or by the block it sits in.
 
 **If 5 questions apply only to adults, put them in one block whose block-level `precondition` is the adult gate (see "Hoisting Shared Gates") -- not the gate on the first question alone, and not 5 copies of it.** A block guard gates every item in its block; an item keeps its own precondition only for what is specific to it.
 

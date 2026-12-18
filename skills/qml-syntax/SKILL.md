@@ -91,9 +91,9 @@ a gate to the block and when to factor gated items into their own block.
 The guard reads only outcomes and variables produced **before** the block. A block guard
 is re-checked before every item, so one on a variable a codeBlock inside the same block
 assigns changes mid-block, and once two items write it the publish gate reports a
-dependency cycle. Place a guarded block after the block that produces its gate: items
-are asked in dependency order across the whole file, so a guard that reads a later
-block's item pulls that item forward, ahead of its own block. QML
+dependency cycle. Place a guarded block after the block that produces its gate: a guard
+that reads an item written later in the file is a `file_order_conflict` error, which
+blocks publishing; reorder the file as the validation answer's `proposed_order` shows. QML
 blocks do not nest; a branch inside a branch is a block guard plus an item precondition,
 or a further sibling block. A Roster can carry a guard too: false skips the whole loop.
 
@@ -118,10 +118,10 @@ Every block has a `kind`. Two kinds exist; `kind` is optional and defaults to `G
 
 | Kind | Description |
 |------|-------------|
-| `Group` | Default (omit `kind` for this). Asks each in-scope item once in canonical order. Optional `count: N` (positive integer literal) caps the block to the first N eligible items — a deterministic first-N cap, not random selection. |
+| `Group` | Default (omit `kind` for this). Asks each in-scope item once, in file order (the order written). Optional `count: N` (positive integer literal) caps the block to the first N eligible items — a deterministic first-N cap, not random selection. |
 | `Roster` | Repeat inner items per set bit in an `iterateOver` integer bitmask. Required: `iterateOver` (Python expression → non-negative int bitmask) and `labels` (map of power-of-2 keys to display strings). Optional: `subjectFrom` (the id of an inner item whose answer becomes the iteration's displayed subject). |
 
-**`count` is a deterministic first-N cap.** The block walks its items in canonical order; an item whose precondition is true consumes a slot, an item whose precondition is false is a free pass, and the draw stops once `count` slots are filled or the pool is exhausted. There is no randomness — the same answers always yield the same asked set. Inner items of a `count`-capped Group **must be independent** (no inner item may depend on another inner item of the same Group); a Group without `count` may contain inner dependencies. `count` applies only to `Group` — a Roster must not declare it.
+**`count` is a deterministic first-N cap.** The block walks its items in file order; an item whose precondition is true consumes a slot, an item whose precondition is false is a free pass, and the draw stops once `count` slots are filled or the pool is exhausted. There is no randomness — the same answers always yield the same asked set. Inner items of a `count`-capped Group **must be independent** (no inner item may depend on another inner item of the same Group); a Group without `count` may contain inner dependencies. `count` applies only to `Group` — a Roster must not declare it.
 
 **Static validation (Z3) is kind-aware:**
 - Roster unrolls per label-key into bit-guarded copies.
@@ -172,7 +172,7 @@ questionnaire:
               2: "Incorrect"
 ```
 
-With `count: 3`, the first 3 of the 4 independent items are asked in canonical order; the 4th is absent. An item whose precondition is false is skipped without consuming a slot. The four items are independent of one another, as a capped Group requires.
+With `count: 3`, the first 3 of the 4 independent items are asked in file order; the 4th is absent. An item whose precondition is false is skipped without consuming a slot. The four items are independent of one another, as a capped Group requires.
 
 #### Roster example
 
@@ -1004,7 +1004,7 @@ The key consequence: a postcondition referencing a variable that the same item's
 
 Code blocks execute in this global sequence:
 1. **codeInit**: Runs once at questionnaire start
-2. **Item codeBlocks**: Run after each item's postcondition passes, in topological order
+2. **Item codeBlocks**: Run after each item's postcondition passes, in file order (items are asked in the order they are written)
 
 ```yaml
 questionnaire:
@@ -1171,7 +1171,9 @@ not have one" — so it is recorded through routing and counted at analysis.
 
 The validator then checks reachability, postcondition feasibility and global
 consistency, and reports a dependency cycle as an error (`dependency_cycle`); it does
-not resolve one for you.
+not resolve one for you. A condition that reads an item written after it, or a variable
+a later item sets (again), is an error too (`file_order_conflict`): move the reader after
+what it reads, as `proposed_order` in the validation answer shows.
 
 #### 7.2 Block Organization
 ```yaml

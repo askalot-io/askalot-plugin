@@ -136,8 +136,8 @@ or produce/alter QML, consult the `answerability-chain` skill and call
 `mcp__plugin_askalot_askalot__answerability_chain` within the same turn,
 before continuing. A research goal is answerable only if an unbroken chain
 holds: goal → audience → sampling → instrument → collected data → quality.
-Surface any break — especially a *newly-broken* goal or a *pre-launch*
-break — as an explicit decision; do not silently leave a goal dangling.
+Surface any break — especially a *pre-launch* break — as an explicit
+decision; do not silently leave a goal dangling.
 Call the tool **yourself, within the turn that made the edit** — do not
 rely on a sub-agent's call bubbling up. The tool reads which question
 collects which KPI from the item inventory, so save the inventory entries
@@ -442,7 +442,10 @@ out and the paper does not settle it, ask the customer before you create.
    in order under `blocks`), then run the Pre-Save Audit below and loop on
    `validate_qml_content(content=<the QML>, language=<the language create will
    be given>)` until errors are zero: nothing is stored yet, so there is no
-   address for `validate_qml_file`. Fix any issues. A fix that adds,
+   address for `validate_qml_file`. Fix any issues. A `file_order_conflict`
+   is fixed by reordering items, never by rewording a condition: write them
+   in the answer's `proposed_order`, or move the named item after the items
+   it reads. A fix that adds,
    removes or re-ids an item, or changes a check, changes the build record the
    same way before you create: the build record describes version 1 exactly.
    The inventory entries follow the same fix: an added item gets its entry, a

@@ -156,13 +156,15 @@ make the graph harder to validate (schiopu2015survey, Transformation 2).
 ### 4.3 Avoid forward references in preconditions
 
 A precondition on $Q_a$ that references the answer to a *later*
-question $Q_b$ makes the authored order misleading. QML does not
-refuse it: items are asked in dependency order, so $Q_b$ is silently
-asked before $Q_a$, even when that pulls $Q_b$ out of a later block.
-Only a true cycle ($Q_a$ reads $Q_b$ and $Q_b$ reads $Q_a$, directly
-or through variables) is an error (`dependency_cycle`). Plan every
-gate to read an earlier item so the file order is the asked order; the
-`qml-preconditions` skill has the concrete QML patterns.
+question $Q_b$ is an error (`file_order_conflict`) that blocks
+publishing and campaign pinning. So is one that reads a variable a
+later item sets, even when an earlier item set it first. Fix it by
+reordering the file: move $Q_a$ after $Q_b$, or follow the
+`proposed_order` the validation answer carries, which clears every
+such conflict. A true cycle ($Q_a$ reads $Q_b$ and $Q_b$ reads $Q_a$,
+directly or through variables) is `dependency_cycle` instead. Plan
+every gate to read an earlier item; the `qml-preconditions` skill has
+the concrete QML patterns.
 
 ### 4.4 Place high-coverage questions near the root
 
@@ -219,6 +221,7 @@ run:
 | Postcondition feasibility | A postcondition no answer can satisfy where the item is asked | `infeasible_postcondition` (error) | SMT satisfiability |
 | Global consistency | All preconditions and postconditions together admit no completed interview | `global_unsat` (error) | Consistency of an answer set |
 | Cycle detection | Items whose conditions and codeBlocks depend on each other in a ring | `dependency_cycle` (error) | DAG invariant |
+| File order | An item whose condition reads an answer or a variable that an item written later answers or sets. Fix by reordering the file (`proposed_order`) | `file_order_conflict` (error) | Topological order of the written items |
 | Accumulated dead code | An item reachable on its own gate but not once the postconditions of the items before it are assumed. Run only at publish, not by `validate_qml_file` | `accumulated_dead_code` (warning) | Feeney's structural-paths check |
 
 Only errors block publishing. A condition the solver cannot model is

@@ -169,7 +169,7 @@ not counted: report such a break as unconfirmed and name them, never as an
 item the questionnaire lacks.
 
 Each entry of `verdicts` is
-`{goal_id, state, broken_link, phase, newly_broken, evidence}`:
+`{goal_id, state, broken_link, phase, evidence}`:
 
 - `state` — `Answerable` or `Not`. A goal the instrument step does not judge
   (an `SC-*`, a `REQ-*`, an `RQ-*` with no KPI tie, any goal under
@@ -185,11 +185,6 @@ Each entry of `verdicts` is
   is always `post_collection`: it says a goal's open-ended answers were
   left uncoded on this Bundle, which is a finding for the analysis and the
   next round, never a reason to hold a campaign.
-- `newly_broken` — not `Answerable` now, and `Answerable` or absent in the
-  paper as it stood before the last approved proposal that changed a chain
-  unit; as opposed to a long-standing gap. Surface newly-broken breaks
-  prominently. With no approved proposal on a chain unit there is no
-  baseline and it is always false.
 - `evidence` — why: the items or data that cover the goal
   (`<questionnaire_id>@<version_id>:<item_id>`, with `#<row>` for a battery row;
   the version is the one that was read), or what
@@ -215,10 +210,10 @@ side JSON — don't. Those are deliberately rejected:
 - The HITL point is the **post-hoc `brief_proposals` review**, not a
   pre-flight scope interrogation — that fits the single continuous-thread
   UX.
-- There is **no shared-state blackboard**. The chain is a read-only
-  derivation over the paper + proposal history; "newly-broken"
-  is recomputed by replay, never stored. A side JSON would re-introduce a
-  dual source of truth.
+- There is **no shared-state blackboard**. The chain is a read-only,
+  point-in-time derivation over the paper as it stands: it says where each
+  goal is now, not what changed since an earlier run, and nothing is stored.
+  A side JSON would re-introduce a dual source of truth.
 
 You consume the verdict; you never build a parallel mechanism to compute
 or store it.
