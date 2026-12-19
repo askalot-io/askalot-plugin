@@ -1381,8 +1381,54 @@ labels (§4.10).
 
 ### 9. Advanced Techniques
 
-#### 9.1 Dynamic Question Text with Variables
-While QML doesn't support dynamic text interpolation directly, you can use Comments with preconditions:
+#### 9.1 Answers and Variables in Displayed Text (`{{expression}}`)
+A displayed text can show an earlier answer or a variable: write the expression between
+double braces. Single braces are plain text, so `{N}` or `{name}` stay as written.
+
+```yaml
+- id: q_age
+  kind: Question
+  title: 'How old is {{q_name.outcome or "your child"}}?'
+  input: {control: Editbox, min: 0, max: 20}
+- id: q_why
+  kind: Question
+  title: 'Why do you use {{q_brand.outcome or "this brand"}}?'
+  input: {control: Textarea}
+- id: q_rate
+  kind: Question
+  title: "Rate it"
+  input:
+    control: Slider
+    min: 0
+    max: 10
+    left: "Worst of {{q_brand.outcome or 'the brands'}}"
+    right: "Best"
+  postcondition:
+    - predicate: q_rate.outcome >= 3
+      hint: 'Below 3 is not a rating for {{q_brand.outcome or "it"}}'
+```
+
+- **Where it works:** an item's `title` (Comment items too), QuestionGroup `questions`,
+  Matrix `rows` and `columns`, `left` / `right` labels and a postcondition `hint` (an
+  item's or a block's). It does **not** work in block titles or option `labels`; write
+  those as plain text.
+- **Every answer read needs a fallback.** Write `or "<literal>"` after the read:
+  `{{q_name.outcome or "your child"}}`, `{{(q_n.outcome or 0) * 10}}`. The fallback
+  shows when the answer is missing or the item was skipped. A read without one is
+  refused when the questionnaire loads. The one exception is a bare
+  `{{q_member_name.outcome}}` inside the Roster whose `subjectFrom` is that item.
+- **A coded answer shows its label.** `{{q_activity.outcome or "it"}}` on a Radio or
+  Dropdown shows the chosen option's label, not its code; on a Checkbox it shows the
+  ticked labels joined by ", ".
+- **Variables and arithmetic** work like in a condition (`{{total * 2}}`). Whole
+  QuestionGroup, Matrix or Range answers cannot be shown as a value; read one cell
+  (`g.outcome[2]`, `m.outcome[1][3]`) or a Range's `.low` / `.high`.
+- **Only earlier items.** Reading an item that is asked later is an asking-order
+  conflict, like in a precondition.
+- **Typed text is safe.** What a respondent typed is shown as text, never read as an
+  expression or markup.
+
+To show a whole paragraph only to some respondents, use a Comment with a precondition:
 ```yaml
 - id: q_high_income_msg
   kind: Comment

@@ -35,3 +35,13 @@ of a Checkbox are ticked, count them with arithmetic, which is verified:
 The bundled distilled skill remains the right starting point for in-context
 authoring: it carries the exact field names, kinds, and patterns the
 Askalot Z3 validator expects.
+
+A displayed text shows an earlier answer or a variable through `{{expression}}`
+(double braces; single braces are plain text): in item titles, group
+statements, matrix rows and columns, `left` / `right` labels and postcondition
+hints, never in block titles or option labels. Every answer read carries an author fallback,
+`{{q_name.outcome or "your child"}}`, except a bare read of the enclosing
+Roster's `subjectFrom` item; a read without one is refused when the
+questionnaire loads. A Radio or Dropdown read shows the option's label, a
+Checkbox read the ticked labels joined by ", ". The `qml-syntax` skill (section
+9.1) has the full rules.

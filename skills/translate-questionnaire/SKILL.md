@@ -86,6 +86,14 @@ denied save is their decision: do not resend it; ask what they want changed.
 - **Keep every HTML tag** the source text carries (`<b>`, `<i>`, `<br>`,
   links), in the same structure around the translated words. Markup such as
   `<script>` is refused.
+- **Keep every `{{…}}` expression** of the source text verbatim: the same
+  expression, character for character, once for each one in the source. It may
+  move to where the target language needs it (`Hány éves {{q_name.outcome or "your
+  child"}}?`), but never change, translate, add or drop one, and never put one
+  inside an HTML tag or attribute (`<a href="{{…}}">`). The fallback literal
+  inside it (`or "your child"`) is part of the expression and stays in the source
+  language; the text around it is what you translate. A save that changes one is
+  refused with `expression_changed`, naming the key.
 - **Keep every placeholder** verbatim: anything in braces, `%s`-style
   markers, and numbers, units or names that the sentence refers to.
 - **A positional list goes whole.** Matrix `rows` and `columns`, QuestionGroup
@@ -122,7 +130,7 @@ language you translate into.
 Every refusal says what clears it. Read again and retry once; if the retry is
 refused too, stop and tell the customer what the refusal said.
 
-- **Invalid keys, codes, lists or markup** (the refusal names each key): fix
+- **Invalid keys, codes, lists, markup or expressions** (the refusal names each key): fix
   exactly the keys it names, then retry once.
 - **`translation_conflict`** (the translation changed since you read it,
   usually a researcher's edit): read again with `get_qml_translation`,
