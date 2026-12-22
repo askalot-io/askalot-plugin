@@ -543,8 +543,8 @@ of the Project with its build record.
 
 Before you start, tell the customer what an import needs and drops:
 
-- It runs on their own AI setup, and only with an Anthropic API key or Bedrock
-  for both the reasoning model and the vision model that reads scanned pages
+- It runs on their own AI setup, and only with an Anthropic API key, an OpenAI API
+  key or Bedrock for both the reasoning model and the vision model that reads scanned pages
   (otherwise `no_ai_slot`, whose `detail` says what to configure).
 - Each import counts against the organization's monthly import limit
   (`fair_use_exceeded` once it is reached).
