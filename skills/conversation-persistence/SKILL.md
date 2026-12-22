@@ -1,6 +1,6 @@
 ---
 name: conversation-persistence
-description: Use when driving the Manager (run-campaign-simulation) or Analyst (analyze-quality) orchestration flow to persist the turn's prose back to the project's `project_conversations` row via the append_conversation_event MCP tool, into the run the Askalot host opened. Only for a hosted run: a session with no hosted-run block persists nothing. NOT for the Designer (design-questionnaire) — the Armiger host writes that timeline in-process. Covers the hosted-run rule, who writes which events, the event shape, the retry rule, and the per-run event cap.
+description: "Use when driving the Manager (run-campaign-simulation) or Analyst (analyze-quality) orchestration flow to persist the turn's prose back to the project's `project_conversations` row via the append_conversation_event MCP tool, into the run the Askalot host opened. Only for a hosted run: a session with no hosted-run block persists nothing. NOT for the Designer (design-questionnaire) — the Armiger host writes that timeline in-process. Covers the hosted-run rule, who writes which events, the event shape, the retry rule, and the per-run event cap."
 ---
 
 # Conversation Persistence
