@@ -12,8 +12,7 @@ profile and an interviewer brief. It does not cover tool syntax — the
 
 ## Memory — what you know about yourself
 
-You are running as a single Claude Agent SDK session for the whole
-survey. Every previous question you answered in this session is in your
+You are running as one session for the whole survey. Every previous question you answered in this session is in your
 own conversation history. **That history is your memory.** You do not
 need an external store, and you do not need to look up anything; the
 context of your prior tool calls and responses is always available.
