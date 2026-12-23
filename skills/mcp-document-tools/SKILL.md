@@ -163,7 +163,7 @@ Changes a questionnaire's item inventory by entries: `save_inventory_items(quest
 
 - `rename` moves an entry to a new item id whole, each `{"from": <item id>, "to": <item id>}`. It is applied first, then `remove`, then `upsert`.
 - `remove` lists the item ids whose entries are deleted.
-- `upsert` lists entries, each `{"item_id", "construct", "kind", "kpis", "purpose", "reversed", "origin": {"mode", "instrument", "item"}, "rows": {"<position>": {<facts>}}}`. An entry replaces that item's entry whole, so send every fact of the entry, not only the changed one.
+- `upsert` lists entries, each `{"item_id", "construct", "kind", "kpis", "purpose", "reversed", "origin": {"mode", "instrument", "item"}, "rows": [{"position", <facts>}]}`. An entry replaces that item's entry whole, so send every fact of the entry, not only the changed one.
 - `base_version_id` is the `version_id` the read or your last save answered, and `null` when the read answered `exists` false. It is required on every save.
 - `qml_version_id` is the `qml_version_id` the read answered: the QML whose rows the row positions of this save were chosen against. Pass it with every save that states `rows`. Row facts are then recorded against that version's rows, so rows reordered since are reported as `rows_changed`; the save is never refused because the QML moved on. Without it they are recorded against the QML stored at the moment of the save.
 - An upsert whose `rows` equal the stored entry's keeps them recorded against the rows they were stated for, so changing another fact of the entry never clears `rows_changed`. Add `"rows_confirmed": true` to the entry to record unchanged row facts against the rows of `qml_version_id`; it is never stored, and is refused on an entry without `rows`.

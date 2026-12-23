@@ -285,9 +285,9 @@ An entry is stored under its item's QML id:
 - `reversed`: `true` for a reverse-worded statement. This is the only place a
   reverse-worded statement is marked; QML has no key for it.
 - `rows`: for a battery asked as one item (a QuestionGroup or a
-  MatrixQuestion), the facts of each row that differs from its item, keyed by
-  the row's position counted from 1: `{"3": {"reversed": true}}`. A row states
-  only what differs; everything else is its item's.
+  MatrixQuestion), the facts of each row that differs from its item, each with
+  the row's position counted from 1: `[{"position": 3, "reversed": true}]`. A
+  row states only what differs; everything else is its item's.
 
 Every entry states a `kind`, and a `construct` or a `purpose`. Every asking
 item (a Question, a QuestionGroup, a MatrixQuestion) has an entry; a Comment
