@@ -119,7 +119,7 @@ Every block has a `kind`. Two kinds exist; `kind` is optional and defaults to `G
 | Kind | Description |
 |------|-------------|
 | `Group` | Default (omit `kind` for this). Asks each in-scope item once, in file order (the order written). Optional `count: N` (positive integer literal) caps the block to the first N eligible items — a deterministic first-N cap, not random selection. |
-| `Roster` | Repeat inner items per set bit in an `iterateOver` integer bitmask. Required: `iterateOver` (Python expression → non-negative int bitmask) and `labels` (map of power-of-2 keys to display strings). Optional: `subjectFrom` (the id of an inner item whose answer becomes the iteration's displayed subject). |
+| `Roster` | Repeat inner items per set bit in an `iterateOver` integer bitmask. Required: `iterateOver` (Python expression → non-negative int bitmask) and `labels` (map of power-of-2 keys to display strings). Optional: `subjectFrom` (the id of an inner or earlier-Roster item whose answer becomes the iteration's displayed subject). |
 
 **`count` is a deterministic first-N cap.** The block walks its items in file order; an item whose precondition is true consumes a slot, an item whose precondition is false is a free pass, and the draw stops once `count` slots are filled or the pool is exhausted. There is no randomness — the same answers always yield the same asked set. Inner items of a `count`-capped Group **must be independent** (no inner item may depend on another inner item of the same Group); a Group without `count` may contain inner dependencies. `count` applies only to `Group` — a Roster must not declare it.
 
@@ -215,12 +215,14 @@ questionnaire:
 
 Each Roster iteration is shown under its `labels` entry ("Person 2", "Lunch"). When the
 respondent names the subject themselves — a household member, a product, an employer —
-declare `subjectFrom: <inner item id>` and the iteration is titled with that item's
+declare `subjectFrom: <item id>` and the iteration is titled with that item's
 answer once it is given, falling back to the static label until then. The item it names
-must be an inner item of the Roster that carries an outcome (a Question, typically a
-Textarea for a name). Naming a Comment makes the subject unresolvable, and the validator
-reports it (`roster_subject_not_answerable`) because every iteration would silently show
-the static label instead of the thing it is about.
+must carry an outcome (a Question, typically a Textarea for a name) and be an inner item
+of this Roster, or of an earlier Roster that has every one of this Roster's label keys
+(`qmlVersion: "2.11"`): ask the household's names once, and let each later Roster point
+`subjectFrom` at that same item. Any other target (a Comment, an item outside a Roster,
+a later Roster, one lacking a label key) is reported as `roster_subject_not_answerable`,
+because an iteration without a subject silently shows its static label.
 
 ```yaml
 - id: b_household_members
