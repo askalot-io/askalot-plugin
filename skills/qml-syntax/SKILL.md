@@ -337,7 +337,8 @@ allocation, and ranking/distinctness — see [`matrix-constraint-patterns.md`](m
 #### 3.5 External items (`external: true`)
 When a gate depends on a value no question collects (a sample-file flag, a prior-wave
 answer, a split-ballot group), declare it as an ordinary Question with `external: true`.
-The platform tries to pre-answer it from the respondent's record when the survey starts
+The platform tries to pre-answer it from the respondent's record when the interview
+reaches it, so its conditions may read earlier answers
 (the source is mapped per campaign, outside the QML); with no usable value the item is
 asked like any other. Z3 treats it exactly as the same item without the flag. Use this
 instead of a bare undefined name or a `codeInit` constant nothing reassigns, both of
