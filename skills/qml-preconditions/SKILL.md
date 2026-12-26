@@ -96,7 +96,7 @@ decided only by the answers it has:
 - `q_a.outcome == 1 or q_b.outcome == 1` still holds when `q_a` is 1 and `q_b` was
   skipped.
 - A condition the skipped answer could still change is left undecided. A precondition
-  then skips its item, and a postcondition lets the answer through. Both record a
+  then skips its item, and another item's postcondition lets the answer through. Both record a
   `degraded` warning (`precondition_unanswered_dependency` /
   `postcondition_unanswered_dependency`).
 

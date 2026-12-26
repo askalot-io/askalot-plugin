@@ -493,9 +493,8 @@ precondition:
 - **Verified vs runtime-only.** Z3 proves conditions over `q.outcome.low` / `.high` of a
   Range Question (also inside a Roster or a capped Group) and over the ends of a Range
   matrix cell, and over `qg.outcome[i].low` / `.high` of a Range QuestionGroup (literal
-  `i`). A bare `q.outcome` read of a Range (e.g. `q.outcome > 5`), a positional read
-  (`qg.outcome[i][0]`), and a fold (`sum`, `all`, ...) over Range matrix cells are
-  applied at runtime only and reported as `skipped_condition` warnings.
+  `i`). A bare `q.outcome` read of a Range (e.g. `q.outcome > 5`) and a positional read
+  (`qg.outcome[i][0]`) are applied at runtime only and reported as `skipped_condition` warnings.
 
 #### 4.8 Textarea (Free Text)
 
@@ -747,7 +746,8 @@ same "no inheritance" rule `qml-preconditions` states for sibling items, applied
 gates.
 
 The validator models a comparison that fails on `None` (ordering, arithmetic) where it
-fails: the precondition is unsatisfied, the postcondition waived. So its verdicts already
+fails: the precondition is unsatisfied, the postcondition waived (its own item's missing
+answer is refused instead). So its verdicts already
 count the respondents who skipped the item; the guard (`q_x.outcome is not None and (…)`
 in a precondition, `q_x.outcome is None or (…)` in a postcondition) is how you say which
 outcome you meant.
@@ -926,7 +926,7 @@ Code blocks are statically analyzed by the Z3 SMT solver. **Only use features li
 - `len`, `min`, `max`, `round`, `sorted`, `bool()` and `**` run but are not verified when they compute a code-block variable. Use explicit arithmetic and `if`/`else` instead (`bool(x)` is `int(x != 0)`). A comprehension is verified only inside `sum([...])` with literal `range` bounds; `sum([x for x in [a, b]])` is not.
 - `math`, `random`, `statistics`, `itertools`, `functools`, `collections` and `re` are available without `import` (whole-number members only); nothing they compute is verified.
 
-**Preconditions and postconditions have a narrower verified grammar.** A condition is verified only when built from answer reads (`q.outcome`, a QuestionGroup or matrix cell by literal indices, a Range end `.low` / `.high`), variables, whole-number literals, comparisons (chained too), `in` / `not in` a literal list or tuple of whole numbers, `and` / `or` / `not`, `+` / `-` / `*`, `//` and `%` by a positive literal, `&` by a literal mask or between two Checkbox answers, and a None test on an answer placed before, and guarding, the condition's other reads (§5.1). A Textarea answer appears only in a None test, a truth test or a comparison with a whole-number literal. Anything else runs during the interview but is left out of the proof and reported as a `skipped_condition` warning naming the construct: a text comparison, a call (`sum`, `len`, `all`, `any`, `abs`), a ternary, a comprehension, `True`/`False`, a None test on a variable, an item read without `.outcome` (`q_age > 18`), and a comparison used as a number (`(a.outcome == 1) + (b.outcome == 1) <= 1`; `int(<comparison>)` is verified in a code block only). The same test file holds those lists (`PREDICATE_VERIFIED` / `PREDICATE_UNVERIFIED`).
+**Preconditions and postconditions have a narrower verified grammar.** A condition is verified only when built from answer reads (`q.outcome`, a QuestionGroup or matrix cell by literal indices, a Range end `.low` / `.high`), variables, whole-number literals, comparisons (chained too), `in` / `not in` a literal list or tuple of whole numbers, `and` / `or` / `not`, `+` / `-` / `*`, `//` and `%` by a positive literal, `&` by a literal mask or between two Checkbox answers, a None test on an answer placed before, and guarding, the condition's other reads (§5.1), and the folds `sum([...])`, `all([...])`, `any([...])` and `len(set([...])) == N` over listed values or a list comprehension on `range()` (below). A Textarea answer appears only in a None test, a truth test or a comparison with a whole-number literal. Anything else runs during the interview but is left out of the proof and reported as a `skipped_condition` warning naming the construct: a text comparison, any other call (`len`, `min`, `max`, `abs`), a ternary, any other comprehension, `True`/`False`, a None test on a variable, an item read without `.outcome` (`q_age > 18`), and a comparison used as a number (`(a.outcome == 1) + (b.outcome == 1) <= 1`; `int(<comparison>)` is verified in a code block only). The same test file holds those lists (`PREDICATE_VERIFIED` / `PREDICATE_UNVERIFIED`).
 
 #### 6.5 NOT Supported in Code Blocks
 
@@ -950,19 +950,20 @@ try: ...                       # try/except (naming `Exception` is an undefined-
 except: ...
 ```
 
-**Folds inside a precondition or postcondition are not verified.** `sum([...])`,
-`all([...])`, `any([...])` and `len(set([...]))` are calls: they run, but the condition is
-reported as `skipped_condition`. Write the fold out cell by cell, which is verified:
+**Folds inside a precondition or postcondition are verified**, unlike in a code
+block. They are written out cell by cell before the condition is judged:
 ```python
-m.outcome[0][0] + m.outcome[0][1] + m.outcome[0][2] + m.outcome[0][3] == 100   # a fixed sum
-m.outcome[0][0] >= 1 and m.outcome[0][1] >= 1 and m.outcome[1][0] >= 1        # every cell
-m.outcome[0][1] == m.outcome[1][0] and m.outcome[0][2] == m.outcome[2][0]      # symmetry
-r.outcome[0] != r.outcome[1] and r.outcome[0] != r.outcome[2] and r.outcome[1] != r.outcome[2]  # distinct ranks
+sum([m.outcome[0][k] for k in range(4)]) == 100                                  # a fixed sum
+all([m.outcome[j][k] >= 1 for j in range(len(m.rows)) for k in range(4)])        # every cell
+all([m.outcome[j][k] == m.outcome[k][j] for j in range(3) for k in range(3) if k > j])  # symmetry
+len(set([r.outcome[i] for i in range(3)])) == 3                                  # distinct ranks
 ```
+The limits (list form only, bounds known before the interview, 1,000 values) are in
+`matrix-constraint-patterns.md`.
 The whole answer or a whole row read as a value (`qg.outcome == 1`, `m.outcome[0]`) is
 runtime-only too. A comparison that does arithmetic or an ordering on a cell raises when
 the cell is unanswered; see `matrix-constraint-patterns.md` ("Unanswered cells") for what
-that costs and how to refuse an incomplete answer.
+happens then.
 
 `print()` runs and its output is discarded.
 
@@ -1476,7 +1477,7 @@ read fails a precondition then; and an answered group leaves unanswered slots
 the group first.
 
 Not verified, reported as `skipped_condition`: the whole list read as a value
-(`qg.outcome == 1`), a set of answers (`len(set([...]))`), a group inside a
+(`qg.outcome == 1`), a group inside a
 Roster or capped Group, and any codeBlock write to a group. A codeBlock that
 reads the answers runs at runtime, but the variable it computes is not proven
 (an empty slot makes the sum raise and leaves it as it was):
@@ -1515,8 +1516,7 @@ reads the answers runs at runtime, but the variable it computes is not proven
 
 **QuestionGroup vs Matrix.** A **`MatrixQuestion`** models each cell
 (`m.outcome[j][k]`) too. To verify an aggregate, write it in the condition
-itself, cell by cell (`m.outcome[0][0] + m.outcome[0][1] == 100`), not as a
-`sum` / `all` / `any` fold and not in a codeBlock (see
+itself (`sum([m.outcome[0][k] for k in range(4)]) == 100`), not in a codeBlock (see
 `matrix-constraint-patterns.md`).
 
 ### 10. Testing and Validation Guidelines
