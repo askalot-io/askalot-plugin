@@ -100,7 +100,7 @@ Two things to know before you use them:
 ## Survey Operations
 
 - `bulk_create_surveys` -- Create surveys for all campaign respondents
-- `mass_fill_surveys` -- Fill a test campaign's surveys with synthetic answers; returns `{task_id, status: "pending"}` (poll `get_task_status`). A campaign that is not a test campaign is refused as `campaign_not_test` before anything is written
+- `mass_fill_surveys` -- Fill a test campaign's surveys with synthetic answers, or, with `distribution="supplied"` and `rows` (up to 1,000 of `{respondent, answers}`), create respondents and complete their surveys with answers you give; returns `{task_id, status: "pending"}` (poll `get_task_status`). A campaign that is not a test campaign is refused as `campaign_not_test` before anything is written
 - `list_surveys` -- Monitor completion progress
 - `list_campaigns` -- Track active campaigns
 
