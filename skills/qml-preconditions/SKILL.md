@@ -50,26 +50,19 @@ Blocks and their items are asked in the order they are written, so write every i
 #   # Missing: q_age.outcome >= 18
 ```
 
-The same rule reaches across gates. An item that was not asked has an outcome of
-`None` at runtime. `None == 1` is false and `None != 1` is true, so an equality test
-against an unasked item is safe; an ordering test (`q_x.outcome >= 18`) and arithmetic
-(`q_x.outcome + 1`) raise. A precondition that raises is treated as **unsatisfied** and
-the item is skipped -- the gate you could not check is honoured, not ignored -- and a
-`degraded` warning is recorded against the survey. So a predicate that reads a
-may-be-unasked item does not merely risk showing the wrong item: it reliably hides the
-item for every respondent who did not answer the referenced one.
-
-The validator flags this as `none_unsafe_reference` (a warning), naming both items,
-whenever the referenced item is not asked on every path that reaches yours. Two ways to
-fix it, and the lint accepts either:
+The same rule reaches across gates. An item that was not asked has an outcome of `None`:
+an equality test on it is safe, an ordering (`q_x.outcome >= 18`) or arithmetic raises, and
+a precondition that raises hides its item from everyone who skipped the one it reads. The
+validator names both items in a `none_unsafe_reference` warning. Two fixes, chosen by what
+should happen to the item you are gating:
 
 ```yaml
-# 1. Guard the reference explicitly.
+# 1. Guard the reference: the item stays reachable wherever it was.
 precondition:
   - predicate: q_dx_age.outcome is not None and q_dx_age.outcome >= 40
     hint: "Diagnosed at 40 or later"
 
-# 2. Repeat the referenced item's own gate, so the two are always reached together.
+# 2. Repeat the referenced item's own gate: the two always travel together.
 precondition:
   - predicate: q_diabetes.outcome == 1        # the gate q_dx_age itself carries
     hint: "Diabetics only"
@@ -77,38 +70,10 @@ precondition:
     hint: "Diagnosed at 40 or later"
 ```
 
-**They are not interchangeable — pick by what should happen to the owner item.** The
-guard keeps the owner reachable exactly where it was, and only neutralises the reference.
-Repeating the referent's gate narrows the owner's own reachability to match the
-referent's, so anyone who reached the owner by another route stops seeing it. Guard when
-the owner should stay reachable independently of the referent; repeat the gate when the
-two items genuinely belong to the same branch and should always travel together.
-
-An item gated on `q_pregnant.outcome != 1` needs neither: equality against `None` is
-clean. Add the `q_sex.outcome == 2 and q_age.outcome <= 49` gate anyway when you mean
-"asked and answered no", because `None != 1` and `2 != 1` are both true and the two say
-very different things about the respondent.
-
-**Asked and left unanswered is a different case, and the engine does not guess it.**
-Everything above is about an item its own gate kept out. When the respondent was *shown*
-an item and skipped it, its `None` means "unknown". A condition that reads it is then
-decided only by the answers it has:
-- `q_a.outcome == 1 or q_b.outcome == 1` still holds when `q_a` is 1 and `q_b` was
-  skipped.
-- A condition the skipped answer could still change is left undecided. A precondition
-  then skips its item, and another item's postcondition lets the answer through. Both record a
-  `degraded` warning (`precondition_unanswered_dependency` /
-  `postcondition_unanswered_dependency`).
-
-So `q_marital.outcome != 3` does **not** admit a respondent who skipped `q_marital`. If
-an unknown answer should route somewhere specific, say so with an explicit `None` test,
-which the engine evaluates as written:
-
-```yaml
-precondition:
-  - predicate: q_marital.outcome is None or q_marital.outcome != 3
-    hint: "Unknown or not single"
-```
+The full rules, with the item that was shown and left blank, are in
+`qml-syntax/unanswered-answers.md`. The files this skill names sit beside the SKILL.md of
+the skill that holds them; when one is not there, read it with the Askalot connector's
+`get_skill_reference` tool, passing `<skill>/<file>`.
 
 ## Precondition Syntax
 
@@ -200,7 +165,7 @@ guard, so they form their own block carrying it:
 
 Preconditions can reference variables set by codeBlocks. The variable must hold a value
 on every path that reaches the reader (initialize it in `codeInit`), or the read raises
-and the item is skipped; see qml-syntax §6.1:
+and the item is skipped; see `qml-syntax` §6.1, in its `code-and-variables.md`:
 
 ```yaml
 - id: q_risk_followup
@@ -221,7 +186,7 @@ Combine multiple conditions with `and`/`or`:
 ```yaml
 precondition:
   - predicate: q_age.outcome >= 18 and q_marital_status.outcome == 2
-  - predicate: employment_status == "employed"
+  - predicate: employment_status == 1  # a whole-number code
 ```
 
 ## Hoisting Shared Gates

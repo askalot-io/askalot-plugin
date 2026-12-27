@@ -161,7 +161,7 @@ Choose measurement approach based on construct:
 #### Stage 4: Test and Validate
 
 1. **Check factor structure**: Do multiple items measuring the same construct load together?
-2. **Compute reliability**: Cronbach's alpha ≥ 0.70 for new constructs; ≥ 0.80 for established ones
+2. **Compute reliability**: Cronbach's alpha of each composite, judged by the thresholds in `validity-reliability` §2, which differ for an exploratory and a confirmatory study
 3. **Assess validity**: Do items correlate with theoretically related measures?
 4. **Review response distributions**: Are there floor/ceiling effects (>80% choosing one option)?
 
@@ -325,7 +325,7 @@ Example: "To what extent do you agree that the government should fund education 
 
 **Reality**: Questions that seem clear to experts often confuse respondents; response distributions reveal floor/ceiling effects; timing estimates are frequently wrong.
 
-**Solution**: Cognitive interviews with 5–10 target population members; pilot launch on 50–100 respondents before full deployment.
+**Solution**: Cognitive interviews, then a field pilot, before full deployment; the sizes are in `validity-reliability` §3.
 
 ---
 

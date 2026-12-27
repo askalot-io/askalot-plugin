@@ -1,6 +1,6 @@
 ---
 name: run-campaign-simulation
-description: Use to run a survey campaign end-to-end — design the sampling strategy and quotas, generate respondent pools, create the campaign, supervise live fielding, and assess collection quality. Orchestrates a field-supervisor sub-agent.
+description: Use to run a survey campaign end-to-end — set the sampling strategy and quotas, generate respondent pools, create the campaign, simulate or supervise live fielding, and assess collection quality. Orchestrates a field-supervisor sub-agent. To weigh size, mode and waves with the researcher first, use design-campaign.
 ---
 
 # Run Campaign Simulation
@@ -36,13 +36,12 @@ text the connector's `get_skill_reference` returns for
 It is a generic, stateless leaf agent seeded from this skill's persona
 reference asset: it monitors and recommends, then returns. It does not act on
 its own recommendations and it does not dispatch further sub-agents — you review
-its recommendations and decide. It does not share your memory, and it can read
-only campaigns, surveys, the research paper, the project documents and the
-methodology library. So put in the dispatch prompt: the project id and campaign
-id, the strategy's factor targets and the completes so far per segment (it
-cannot read a sampling strategy, a pool or a respondent's demographics), the
-pool size, the deadline, and any Bundle quality figures you want assessed (it
-cannot call `get_bundle_quality`). It returns a progress report and a list of
+its recommendations and decide. It does not share your memory. It reads
+the figures itself: the fill per segment against the strategy's targets, the
+surveys and the campaign's Bundle quality. Put in the dispatch prompt the project
+id, the campaign id, the deadline, the number of completes the campaign aims for
+(the matrix gives target shares only) and anything the customer told you that no
+tool records. It returns a progress report and a list of
 recommendations, each with the numbers behind it.
 
 ## Conversation persistence (mandatory)

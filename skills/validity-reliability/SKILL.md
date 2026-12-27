@@ -178,7 +178,8 @@ The lifecycle for a new scale:
    (i.e., evaluating additional items using new samples)"
    (marsden2010handbook, p.~399).
 
-**Sample sizes** (**rule of thumb**): a pre-pilot of 30–50 for
+**Sample sizes** (**rule of thumb**): 5–10 cognitive interviews with
+members of the target population; a field pilot of 30–50 for
 wording and variance; for factor analysis 5 respondents per item at
 minimum, 10 per item preferred, and the Comrey tier 100 poor · 200 fair
 · 300 good · 500 very good · 1000+ excellent.

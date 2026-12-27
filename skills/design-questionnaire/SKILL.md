@@ -481,6 +481,15 @@ out and the paper does not settle it, ask the customer before you create.
    objected after the last rebuild, the summary lists each objection that
    remains, so the customer can check those items.
 
+### When the customer asks for a translation:
+
+Translate it yourself; no sub-agent holds the translation tools. Load the
+`translate-questionnaire` skill and follow it: it reads the version's source
+texts, drafts the whole version or only the untranslated items, and saves with
+`save_qml_translation`, which the customer approves like any other write. A
+translation belongs to one version, so finish the questionnaire's own changes
+first.
+
 ### When the customer asks for changes to existing QML:
 
 Make the change yourself; do not hand it to the planner, the build record agents
