@@ -132,7 +132,8 @@ Every block has a `kind`. Two kinds exist; `kind` is optional and defaults to `G
 
 **Static validation (Z3) is kind-aware:**
 - Roster unrolls per label-key into bit-guarded copies.
-- A `count`-capped Group marks each inner item conditionally-present (any item beyond the cap is reachable, never dead code). A Group without `count` emits its items unconditionally.
+- A `count`-capped Group marks each inner item conditionally-present (an item beyond the cap is not dead code). A Group without `count` emits its items unconditionally.
+- An item of a Roster or a capped Group is never ALWAYS, and one whose own precondition no answer satisfies is an `unreachable_item` error, as anywhere.
 
 **Reading a Roster** (examples and `subjectFrom` in `block-kinds.md`). Inside the Roster, `q.outcome` is the current iteration's answer. Outside it, read one
 iteration by its label key, `q.outcomes.get(4, 0)` (runtime only, reported as
