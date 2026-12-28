@@ -24,8 +24,11 @@ library source states: they are marked **rule of thumb**. Give them as
 conventions, never with a library citation.
 
 What the platform computes itself is narrow: Cronbach's α per battery
-(the sub-items of one QuestionGroup or MatrixQuestion, three or more),
-on the stored answer codes with out-of-scale answers left out; the Gold
+(the sub-items of one QuestionGroup or MatrixQuestion, three or more)
+and per construct the item inventory records on three or more items of
+one declared scale, with out-of-scale answers left out, the items the
+inventory marks reverse-worded reversed, and a second figure without
+the respondents who straightlined; the Gold
 scale score's α, computed after the analyst's chosen items are
 reversed; plus straightlining, speeders and item nonresponse. CVR, factor analysis, McDonald's ω, test-retest and κ
 are not computed; they need the exported data and the researcher's
@@ -283,13 +286,15 @@ reliability or validity claim:
    declare the scale; reverse keying is not a QML attribute. The analyst
    ticks the reverse-worded items when building the Gold scale score,
    which reverses them (2 × start + points − 1 − code) and reports α on
-   that matrix. The per-battery α on the quality
-   page reads the stored codes unreversed, so a reverse-worded item
-   lowers it: name every reversed item in the review or the paper, so
-   whoever builds the score knows which to tick.
+   that matrix. The α on the quality page reverses only the items the
+   item inventory marks reverse-worded, and an unmarked one lowers it:
+   mark every reversed item in the inventory, which also sets it to
+   reverse in the proposed Gold scale score.
 2. **One battery per construct.** Put a construct's items in one
    QuestionGroup or MatrixQuestion with three or more sub-items: that
-   is the unit the platform computes α and straightlining over. Declare
+   is the unit the platform computes α and straightlining over. A
+   battery whose rows record different constructs gets no α of its own,
+   only one per construct with three or more items. Declare
    its scale (`qml-syntax` §4.10).
 3. **Attention checks.** 1–2 embedded checks per ~30 items, and no
    more than 2–3 in the whole survey (`survey-design`,

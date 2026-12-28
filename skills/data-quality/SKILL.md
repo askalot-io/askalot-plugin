@@ -17,6 +17,10 @@ you hold the raw responses or timings.
 
 The files this skill names sit beside the SKILL.md of the skill that holds them; when one is not there, read it with the Askalot connector's `get_skill_reference` tool, passing `<skill>/<file>` (`data-quality/weighting.md`).
 
+The percentage bands below (straightlining, speeders, item nonresponse) are working
+conventions for deciding what to look at, not published standards. Any other figure names
+its source.
+
 ## Response Quality Indicators
 
 ### Straightlining Detection
@@ -51,7 +55,7 @@ Respondents who complete pages or the entire survey too quickly are unlikely to 
 read and considered the questions (satisficing theory). Speeding is a strong indicator
 of reduced response quality and engagement.
 
-**Comprehensive speeding thresholds** (based on Zhang & Conrad 2014, Krosnick 1991):
+**Speeding thresholds.** The 300 ms per word line is Zhang & Conrad's (2014); the other bands are working conventions, not published cut-offs.
 
 **Per-word-of-text metrics** (most precise measure):
 - < 300 milliseconds per word = Flash-through (very strong speeding indicator)
@@ -59,12 +63,7 @@ of reduced response quality and engagement.
 - 500-1000 ms per word = Normal reading pace
 - > 1000 ms per word = Deliberate, careful reading
 
-**Education-stratified effects** (speeding varies significantly by education):
-- **Less than high school**: Baseline speeding threshold 400 ms/word (process language more slowly)
-- **High school**: Baseline 300 ms/word
-- **College+**: Baseline 250 ms/word (faster readers)
-
-Failure to adjust thresholds by education level will over-flag educated respondents and miss problems with less-educated respondents.
+Reading speed differs between people, so compare the flagged share across education groups before you act on it. There is no published threshold per education level to apply.
 
 **Per-page thresholds:**
 - < 2 seconds per page with any substantial content = definite speeder (regardless of word count)
@@ -83,22 +82,21 @@ timing. Per-word and per-page timings are not computed, and with fewer than thre
 timed surveys the speeder figures are absent, not zero.
 
 **Speeding-Straightlining correlation** (Zhang & Conrad 2014):
-- Strong positive correlation exists: speeders are 2-3x more likely to straightline
+- In every one of the eight grids studied, respondents who sped on the grid straightlined it more often than those who did not, for example 28.3% against 9.1% (zhang2014speeding, p.~6)
 - When speeding detected, pay special attention to Longest Identical String (LIS) in matrix blocks
 - If both speeding AND straightlining present in same respondent: strong data quality concern
 
 **Measurement quality impact**:
-- Speeding reduces response variance by 15-25%
-- Speeding increases acquiescence bias by 10-15%
-- Speeding responses show lower variance on Likert scales (tendency to select midpoint)
-- Real-time intervention evidence: showing speeding respondents a warning reduces speeding by 30-40% and improves quality
+- Careless speeding might dampen a correlation between two variables (zhang2014speeding, p.~7): compare the result with and without the speeders
+- Telling respondents during the survey that they answer very fast reduced speeding in a series of experiments, with virtually no effect on break-offs (zhang2014speeding, p.~6–7)
 
 **Actions:**
 - Flag speeders but don't automatically remove from analysis
 - Report speeder percentage alongside quality metrics
 - If > 20% speeders: investigate survey design (too long? repetitive? low engagement?)
 - Consider implementing real-time warnings: "You completed this section very quickly. Please review your answers."
-- For sensitive/important surveys: manually review 10% of speeders to assess if data is usable despite speed
+- For sensitive/important surveys: manually review a sample of the speeders to assess if data is usable despite speed
+- A respondent who is also a straightliner and skipped much of the survey (a multi-flag respondent) is one to review first. Exclude a respondent only as a documented decision: the criteria, and how many respondents they removed
 
 ### Item Nonresponse
 High skip rates on specific questions indicate problems with question design, sensitivity,
@@ -265,14 +263,14 @@ Response quality indicators (straightlining, speeding) detect measurement error.
 
 Respondents shift from "optimizing" (careful, thoughtful responses) to "satisficing" (quick, minimally-considered responses) when conditions create cognitive burden or low motivation.
 
-**High-burden conditions** (increase satisficing 30-50%):
+**High-burden conditions**:
 - Questionnaire length > 25 minutes
 - Matrix questions with > 10 rows
 - Complex skip logic or conditionals
 - Scales with > 7 points
 - Open-ended questions without clear boundaries
 
-**Low-motivation conditions** (increase satisficing 20-40%):
+**Low-motivation conditions**:
 - Topic perceived as irrelevant to respondent
 - No incentive or low incentive value
 - Survey administered in low-attention context (mobile, divided attention)
@@ -293,25 +291,24 @@ Respondents shift from "optimizing" (careful, thoughtful responses) to "satisfic
 6. **Speeding** (above thresholds): Completion time too fast for content amount
 7. **Item nonresponse variance**: Skips items inconsistently rather than at logical boundaries
 
-### Prevention Strategies (Effectiveness by Condition)
+### Prevention Strategies
 
 **Design-level** (prevent satisficing):
-- Reduce survey length to < 20 minutes (effectiveness: 25-35% reduction in satisficing)
-- Limit matrix width to ≤ 6 columns (effectiveness: 20-30% reduction)
-- Use 5-7 point scales not 10-point (effectiveness: 15-20% reduction in non-differentiation)
-- Vary scale direction between items (prevent mechanical responding): effectiveness: 30-40%. QML shows options in the declared order for everyone, so a declared item varies only by `order: descending`; its codes keep their meaning
-- Remove "Don't know" option for knowledge questions (forces meaningful response): effectiveness: 10-15% increase in data quality for non-knowledgeable respondents
+- Reduce survey length to < 20 minutes
+- Limit matrix width to ≤ 6 columns
+- Use 5-7 point scales not 10-point
+- Vary scale direction between items (prevent mechanical responding). QML shows options in the declared order for everyone, so a declared item varies only by `order: descending`; its codes keep their meaning
+- Remove "Don't know" option for knowledge questions (forces meaningful response)
 
 **Presentation-level** (motivate respondents):
-- Emphasize survey relevance and purpose (effectiveness: 15-20% reduction in satisficing)
-- Use progress indicators (visual proof of completion): effectiveness: 10-15% engagement boost
-- Break survey into multiple sessions if possible (effectiveness: 25-30% quality improvement)
-- Use conditional branching to show only applicable questions (perceived burden reduction): effectiveness: 20-25%
+- Emphasize survey relevance and purpose
+- Do not count on a graphical progress indicator: studies show it rarely reduces break-offs (dillman2014internet, Guideline 9.13)
+- Break survey into multiple sessions if possible
+- Use conditional branching to show only applicable questions (perceived burden reduction)
 
 **Incentive-level** (increase motivation):
-- Provide upfront incentive rather than promised incentive (effectiveness: 15-25% quality improvement)
-- Contingent incentives ("Complete all items for bonus"): effectiveness: 20-30%
-- Match incentive to population values (effectiveness: varies, 10-40%)
+- Provide an upfront monetary incentive rather than one promised on completion: it raises the response rate more (dillman2014internet, p.~51)
+- Match incentive to population values
 
 ## Advanced Measurement Quality Metrics
 
@@ -320,35 +317,25 @@ Respondents shift from "optimizing" (careful, thoughtful responses) to "satisfic
 When multiple items are designed to measure the same construct, validate convergent and discriminant validity:
 
 **Cronbach's Alpha (internal consistency)**:
-- α ≥ 0.80: Excellent consistency (reliable measurement)
-- α 0.70-0.80: Acceptable (adequate for research)
-- α 0.60-0.70: Marginal (acceptable if construct is multidimensional)
-- α < 0.60: Problematic (items don't measure same construct)
-
-**Meta-analytic findings on Cronbach's alpha**:
-- By survey context: Attitude surveys average α = 0.75; behavioral scales average α = 0.68
-- By item count: 3-item scales average α = 0.60; 10+ item scales average α = 0.85
-- Education effect: Lower education samples show 5-10% lower alpha due to comprehension variance
-- Test-retest reliabilities typically 0.15-0.25 lower than internal consistency
+- Judge it by the thresholds in `validity-reliability` §2: 0.6 is the floor for an exploratory study, 0.7 for a confirmatory one
+- Which sets get an α, what is reversed first and how to read α without straightliners: `response-metrics.md`, *Cronbach's Alpha*
 
 ### Acquiescence as Method Effect
 
 Acquiescence bias — systematic tendency to agree with statements — is a form of measurement error, not a respondent trait:
 
 **Prevalence**:
-- Affects 10-30% of respondents across surveys
-- Higher in: older respondents (+15-20%), lower education (+10-15%), interview mode (+15-25% vs. self-administered)
-- Effect size: Inflates agreement rates 10-15 percentage points above true underlying opinion
+- The effect averages about 10%: across 10 studies 52% agreed with an assertion and only 42% disagreed with its opposite (krosnick2010questionnaire, p.~14)
+- More common with less formal education, on difficult questions, after many prior questions, and by telephone than face to face (krosnick2010questionnaire, p.~14)
 
 **Detection**:
 - Implement reverse-worded items on the same declared scale (e.g., both "I enjoy my job" AND "I dislike my job"); QML carries no reverse keying: the item inventory marks the reverse-worded ones, a proposed Gold scale score arrives with them set to reverse, and the analyst can tick or untick them in the Gold scale score
 - Compare agreement rates on positively-worded vs. negatively-worded items
-- True acquiescers show > 80% agreement with BOTH positive AND negative statements on same topic
+- True acquiescers agree with BOTH positive AND negative statements on the same topic: in seven studies 22% of respondents on average agreed with a statement and its reversal, while 10% disagreed with both (krosnick2010questionnaire, p.~14)
 
 **Measurement approach - agree/disagree vs. construct-specific or forced choice**:
-- Agree/disagree scales: 10-15% higher agreement rates than forced choice on same items
+- In eight studies 14% more people on average agreed with an assertion than chose the same view in the matching forced-choice question (krosnick2010questionnaire, p.~14)
 - Forced-choice scales show less acquiescence: respondents must choose between two options
-- Meta-analysis: ~50% reduction in acquiescence bias when switching from agree/disagree to forced choice format
 - A construct-specific scale (satisfaction, frequency, importance, likelihood) avoids the agree/disagree format altogether; keep statements for opinions
 
 ### Missing Data Patterns as Quality Indicator
@@ -362,7 +349,7 @@ Item-level missing data patterns reveal respondent engagement and construct clar
 
 **Random missing patterns** (scattered across items):
 - Indicates sensitivity or confusion on specific items
-- Acceptable when < 5% per item
+- Judge it by the per-item bands under *Item Nonresponse*
 - Suggests targeted redesign for high-missing items
 
 **Section-specific missing** (all items in one block have high missing):
