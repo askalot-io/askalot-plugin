@@ -234,7 +234,7 @@ task_id from one is meaningless to the other tool.
 | Surface | Poll tool | Backs | Terminal states | Cadence |
 |---|---|---|---|---|
 | **task-status** | `get_task_status(task_id)` | Mass-fill jobs (`mass_fill_surveys`), chain runs (`run_bundle_pipeline`, `simulate_campaign_responses`) and questionnaire imports (`import_questionnaire`) | `completed`, `partial`, `failed` | Response carries `suggested_poll_interval_seconds` — a `[2, 30]`s heuristic hint while pending/running, `null` once terminal |
-| **dataset-status** | `get_dataset(dataset_id)` | Individual pipeline STAGES called by hand: `code_open_ends`/`derive_silver`, `create_bronze_dataset`, `create_gold_dataset` | `ready`, `error` (in `processing_status`; `processing_error` says why) | No computed hint — poll every few seconds. Bounded: the column schema is on `get_dataset_schema`, not here |
+| **dataset-status** | `get_dataset(dataset_id)` | Individual pipeline STAGES called by hand: `code_open_ends`/`derive_silver`, `create_bronze_dataset`, `create_gold_dataset` | `ready`, `error` (`processing_error` says why), `invalidated` (an input changed: run the stage again), all in `processing_status` | No computed hint — poll every few seconds. Bounded: the column schema is on `get_dataset_schema`, not here |
 
 A chain run's poll response carries two fields a single-stage run leaves
 `null`: `step`, the chain step the run reached — and for a failed run the step
