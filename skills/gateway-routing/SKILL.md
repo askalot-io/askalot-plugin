@@ -233,13 +233,19 @@ task_id from one is meaningless to the other tool.
 
 | Surface | Poll tool | Backs | Terminal states | Cadence |
 |---|---|---|---|---|
-| **task-status** | `get_task_status(task_id)` | Mass-fill jobs (`mass_fill_surveys`), chain runs (`run_bundle_pipeline`, `simulate_campaign_responses`) and questionnaire imports (`import_questionnaire`) | `completed`, `partial`, `failed` | Response carries `suggested_poll_interval_seconds` — a `[2, 30]`s heuristic hint while pending/running, `null` once terminal |
-| **dataset-status** | `get_dataset(dataset_id)` | Individual pipeline STAGES called by hand: `code_open_ends`/`derive_silver`, `create_bronze_dataset`, `create_gold_dataset` | `ready`, `error` (`processing_error` says why), `invalidated` (an input changed: run the stage again), all in `processing_status` | No computed hint — poll every few seconds. Bounded: the column schema is on `get_dataset_schema`, not here |
+| **task-status** | `get_task_status(task_id)` | Mass-fill jobs (`mass_fill_surveys`), chain runs (`run_bundle_pipeline`, `simulate_campaign_responses`), questionnaire imports (`import_questionnaire`), and a `create_bronze_dataset` or `create_gold_dataset` call that answered a `task_id` | `completed`, `partial`, `failed` | Response carries `suggested_poll_interval_seconds` — a `[2, 30]`s heuristic hint while pending/running, `null` once terminal |
+| **dataset-status** | `get_dataset(dataset_id)` | Individual pipeline STAGES called by hand: `code_open_ends`/`derive_silver` | `ready`, `error` (`processing_error` says why), `invalidated` (an input changed: run the stage again), all in `processing_status` | No computed hint — poll every few seconds. Bounded: the column schema is on `get_dataset_schema`, not here |
 
 A chain run's poll response carries two fields a single-stage run leaves
 `null`: `step`, the chain step the run reached — and for a failed run the step
 it stopped at, so you never have to parse that out of `status_text` — and
 `result`, the run's own outputs (for a Bundle pipeline, each stage's dataset id).
+
+`create_bronze_dataset` and `create_gold_dataset` usually answer the dataset in
+the call. One that takes longer than about ten seconds answers
+`{task_id, status: "running"}` instead: poll `get_task_status`, and read the
+answer, a refusal included, from `result`. Do not call the tool again meanwhile;
+it is refused as `build_in_progress` with the running build's `task_id`.
 
 `partial` (task-status only) means a bulk task finished with a mixed
 succeeded/failed outcome (e.g. 480 of 500 surveys filled). `status_text`
