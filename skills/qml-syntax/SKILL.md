@@ -262,8 +262,7 @@ The outcome of each control, in short (keys and examples in `controls.md`):
 - **Checkbox**: the sum of the ticked keys, so every key is a power of 2; test one option
   with `q_x.outcome & 4 > 0`.
 - **Editbox, Slider**: a whole number between `min` and `max`.
-- **Range**: a pair; read `q.outcome.low` and `q.outcome.high`, never an index, with no
-  `is not None` guard.
+- **Range**: a pair; read `q.outcome.low` and `q.outcome.high`, never an index.
 - **Textarea**: text. A condition may read only whether it was answered,
   `t.outcome is not None`.
 
