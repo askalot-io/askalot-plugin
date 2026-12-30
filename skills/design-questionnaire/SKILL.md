@@ -666,7 +666,10 @@ is in your dispatch.
 - **The stored shape is closed**: a key it does not know refuses the create.
   So drop every `page` and `source_text` (on a section, a question, a
   condition, a check and a scope row), and leave out the builder's top-level
-  `title` and `jumps`. An `out` scope row keeps its `reason`.
+  `title`, `jumps` and `other_languages`. An `out` scope row keeps its `reason`.
+- **A language in `other_languages`** is one the plan words its questions in as
+  well. The questionnaire is stored in `source_language` alone, so name the
+  others in your turn summary and offer to add them as translations.
 - **Every question keeps the builder's other fields.** `qml_id` is its
   `source_id`; its `conditions` become `preconditions` and its `checks`
   `postconditions`, as the next rules say.
