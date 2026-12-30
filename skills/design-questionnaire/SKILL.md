@@ -760,8 +760,11 @@ measurable, not a vibe check. Do not save until every check passes:
   construct, an open-ended item for a KPI coded after collection. A KPI with
   no collecting item breaks the research conclusion chain — fix the plan or
   surface the gap to the customer before saving.
-- **No postcondition duplicates an input's bounds.** A postcondition that merely
-  restates its control's own `min`/`max` validates nothing — remove it.
+- **No postcondition duplicates an input's bounds.** A postcondition that
+  restates its control's own `min`/`max` checks nothing about the answer, but it
+  refuses a blank, so it may be what makes the question required. Where the
+  question must be answered, replace it with `q.outcome is not None`; remove it
+  only where a blank is acceptable or another check already refuses one.
 - **Validator findings are fix-items, not noise.** Errors (undefined name,
   frozen-gate dead code) block saving outright. Warnings (write-only variable,
   pass-through alias, duplicate-input-bound, none-unsafe reference,
