@@ -975,7 +975,7 @@ mcp__plugin_askalot_askalot__edit_paper_unit(
 
 > **`project_id` must be the raw UUID** (e.g.
 > `529eb0bf-57ed-434f-9604-9482d1c5f8f6`), NOT the project's
-> knowledge-graph workspace identifier. A leading `prj_` is tolerated and
+> document-index workspace identifier. A leading `prj_` is tolerated and
 > stripped; anything else fails as `badly formed hexadecimal UUID string`.
 
 `new_string` is **HTML from the paper's allowlist**, never markdown and never a
