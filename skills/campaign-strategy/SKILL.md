@@ -388,11 +388,11 @@ the instrument under the respondents who have already answered, and the
 representativeness figures above are then computed over two different
 questionnaires.
 
-Both composites return a normal result whether or not the chain finished, so
-read it before reporting: `ready_to_invite: true` (fielding) or a `task_id`
-(simulation) means it finished; otherwise `error` and `detail` say why and
-`stopped_at_step` names the step, or is null when the call was refused before
-any step ran. The `mcp-campaign-tools` skill lists the parameters and steps.
+A chain that did not finish comes back as a tool error that keeps every field,
+so read the fields before reporting: `ready_to_invite: true` (fielding) or a
+`task_id` with no `error` (simulation) means it finished; otherwise `error` and
+`detail` say why and `stopped_at_step` names the step, or is null when the call
+was refused before any step ran. The `mcp-campaign-tools` skill lists the parameters and steps.
 
 The fielding composite also stops one step short of the send: it never calls
 `send_campaign_invitations`, so committing a design to real respondents stays a

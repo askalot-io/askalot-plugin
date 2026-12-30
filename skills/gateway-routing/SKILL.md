@@ -215,10 +215,9 @@ the same registered tools in order and returns a `task_id` to poll with
 
 A composite checks every step's capability before it builds anything, so a
 caller who lacks a later step's capability is refused the whole chain rather
-than handed a half-built result. A chain that stops partway is not a tool
-error: `simulate_campaign_responses` answers a normal result, and
-`run_bundle_pipeline` the refusing step's `{success: false, error, detail}`,
-each with `stopped_at_step` naming the step. Branch on that field (non-null
+than handed a half-built result. A chain that stops partway comes back as a
+tool error that keeps its fields: the refusing step's `error` and `detail`,
+and `stopped_at_step` naming the step. Branch on that field (non-null
 means the chain did not finish). Nothing unwinds — what earlier steps built
 stays built, and calling the composite again resumes over the same rows.
 

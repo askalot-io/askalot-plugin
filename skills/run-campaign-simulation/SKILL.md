@@ -194,8 +194,9 @@ parameters, what each call returns, and how a composite reports a stop.
    - **The design is settled** (the customer or the task fixed the factors and
      the size): one call, `prepare_campaign_fielding`, creates the strategy,
      draws the pool, assigns it to the campaign, pins the questionnaire version
-     and creates the surveys. It returns a normal result even when it stops, so
-     check `ready_to_invite` and `stopped_at_step` before going on.
+     and creates the surveys. A chain that stops comes back as a tool
+     error that keeps its fields, so check `ready_to_invite` and
+     `stopped_at_step` before going on.
    - **You are still deciding**: the same steps by hand, reviewing between
      them — `create_sampling_strategy`, `preview_pool_generation` (a dry run:
      review its quality before committing), `generate_pool_from_strategy`,

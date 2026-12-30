@@ -23,9 +23,10 @@ naming which step a stop came from. Nothing unwinds: a chain that stops partway
 leaves what the earlier steps built, and you resume by calling the remaining
 tools yourself.
 
-A stop is not a tool error. `prepare_campaign_fielding` and
-`simulate_campaign_responses` return a normal result either way, so read the
-fields before reporting success:
+A stopped or refused chain comes back as a tool error whose body still holds
+every field. The error does not mean that nothing was built, so read the fields
+of `prepare_campaign_fielding` and `simulate_campaign_responses` before you
+report or call again:
 
 - Finished: `prepare_campaign_fielding` has `ready_to_invite: true`;
   `simulate_campaign_responses` has a `task_id`. Both carry `next_step`.
