@@ -196,10 +196,14 @@ parameters, what each call returns, and how a composite reports a stop.
      draws the pool, assigns it to the campaign, pins the questionnaire version
      and creates the surveys. A chain that stops comes back as a tool
      error that keeps its fields, so check `ready_to_invite` and
-     `stopped_at_step` before going on.
+     `stopped_at_step` before going on. It returns no quality: read
+     `quality_score` and `unmeasured_factors` in `get_campaign_pool`, and name
+     every factor listed there, since the score does not cover it.
    - **You are still deciding**: the same steps by hand, reviewing between
      them — `create_sampling_strategy`, `preview_pool_generation` (a dry run:
-     review its quality before committing), `generate_pool_from_strategy`,
+     review its quality before committing, and do not commit while a factor's
+     `status` is `unmeasurable` or a warning says a factor was not counted:
+     the score leaves it out, however high it is), `generate_pool_from_strategy`,
      `assign_pool_to_campaign`, `publish_qml_file`, `bulk_create_surveys`. Do
      not leave out `publish_qml_file`: it pins the questionnaire version the
      campaign fields.

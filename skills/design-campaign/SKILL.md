@@ -140,10 +140,13 @@ the interviewers when the mode is interviewer-led.
 2. `preview_pool_generation` with `requested_size` and `oversample_factor` exactly as
    `plan_sample_size` returned them. When `eligible_count` is below
    `effective_size` (the invites, not the completes) or `warnings` reports a shortfall, stop (without
-   factors it always says that random selection was used, which is expected):
+   factors it always says that random selection was used and gives no score, which is expected):
    say how many people are missing. Stop too when `quality_details` shows a category far from
    its target share: the draw takes whom it finds, so a group with nobody in the panel is
-   simply absent. Settle either with the researcher first.
+   simply absent. And stop when a factor there has the `status` `unmeasurable`, or a warning
+   says a factor was not counted: `quality_score` leaves it out, so even a score of 1.0 says
+   nothing about that factor. Name it with its `unmeasurable_reason`. Settle each of these with
+   the researcher first.
 3. `generate_pool_from_strategy` with the same settings.
 4. `create_campaign` with `status: "draft"`, the dates and the choices above.
 5. `assign_pool_to_campaign`.
@@ -162,7 +165,9 @@ publishes and creates the surveys, and stops before the invitations. Pass the pl
 `requested_size` as `target_size`, with its `oversample_factor` and the `selection_algorithm`
 and `require_email` you agreed: without the factor it draws only as many people as the
 completes needed. It shows no preview and accepts a short draw, so offer it only when the
-comparison with the panel in section 2 found enough people in every category. Choose it
+comparison with the panel in section 2 found enough people in every category. When it returns,
+read `unmeasured_factors` in `get_campaign_pool` and name every factor listed there to the
+researcher before any invitation: the pool's score does not cover it. Choose it
 instead of steps 1 to 3, never after them: it creates a Strategy and draws a pool of its own,
 so the campaign would end up with a second one of each.
 

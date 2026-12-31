@@ -214,6 +214,9 @@ composite error, not by a difference or percentage change in score.
 
 ### Per-Factor vs Overall Assessment
 - A high overall score can mask one poorly represented factor
+- The score leaves out every factor with the status `unmeasurable`: name those factors and
+  their reasons beside the score, since even 1.0 says nothing about them. When no factor could
+  be measured there is no score, which is neither 0 nor a poor result
 - Always review per-factor breakdown even when overall score is acceptable
 - The factor with the lowest score often drives the most bias in survey estimates
 
