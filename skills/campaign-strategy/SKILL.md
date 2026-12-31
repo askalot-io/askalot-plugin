@@ -365,7 +365,7 @@ mapping to ground your advice in what can actually be measured.
 
 | Theoretical Concept | Platform Equivalent | MCP Tool |
 |---|---|---|
-| Sample representativeness | RMSE, MAE, Chi-Square, Max Deviation across the Representativeness story: Strategy → Pool, Strategy → Actual, Strategy → Weighted (one scale, one Strategy) plus the Pool-referenced Pool → Actual | `get_bundle_quality` |
+| Sample representativeness | RMSE, MAE, Chi-Square, Max Deviation across the Representativeness story: Strategy → Pool, Strategy → Actual, Strategy → Weighted (one Strategy; compare them only when `metric_used` is the same, and with chi-square only for equally many respondents) plus the Pool-referenced Pool → Actual | `get_bundle_quality` |
 | Weighting effectiveness | The recovery figure — composite error closed, over the factors measured on both sides | `compare_bundle_quality` |
 | Analysis-base cut | Who the completeness threshold removed, profiled against who it kept | `get_bundle_quality` (`excluded_profile`) |
 | Design effect (DEFF) | 1 + CV²(weights), included in weighting diagnostics | `code_open_ends` → Silver raking diagnostics |

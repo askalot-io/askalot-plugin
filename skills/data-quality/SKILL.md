@@ -200,11 +200,13 @@ The worst single-category gap between actual and target proportions.
 
 ### Composite Score (0-1)
 The overall quality score starts from the composite error: the factor-weighted mean
-of the per-factor error over the factors that could be measured (RMSE by default; MAE
-or max deviation when that metric is selected). It is mapped to 0-1 as
-score = 1 / (1 + 5 × error), so 0.8 is an error of 0.05, 0.6 an error of 0.13 and
-0.4 an error of 0.30. The mapping is a reciprocal: compare two samples by their
-composite error, not by a difference or percentage change in score.
+of the per-factor error over the factors that could be measured, in the quality metric
+the Sampling Strategy names (`metric_used`: `rmse`, `mae`, `max_deviation` or
+`chi_square`; a Pool and a Bundle of one Strategy use the same). Except for chi-square it
+is mapped to 0-1 as score = 1 / (1 + 5 × error), so 0.8 is an error of 0.05, 0.6 an error
+of 0.13 and 0.4 an error of 0.30; for chi-square score = exp(-error / 10). Neither mapping
+is linear: compare two samples by their composite error, not by a difference or percentage
+change in score.
 
 **Thresholds:**
 - > 0.8: Good quality — sample adequately represents target population
